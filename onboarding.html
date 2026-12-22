@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Set up your plan · NutriBudget</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b3a23'/%3E%3Cpath d='M46 14C25 14 14 26 14 40c0 3 .6 5.600 1.600 8C20 49 24 49 28 49c14 0 18-14 18-35z' fill='%238cc63f'/%3E%3Cpath d='M17 47C24 36 32 29 41 22' stroke='%230b3a23' stroke-width='3' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#0b3a23">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="NutriBudget">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/mobile.css">
+</head>
+<body>
+<div class="container" style="max-width:720px">
+  <div class="ob-top">
+    <a href="index.html" class="logo"><b>NutriBudget</b><span>Eat Better. Spend Smarter.</span></a>
+    <span class="small muted" id="stepLabel">Step 1 of 5</span>
+  </div>
+  <div class="ob-progress" id="bar"></div>
+
+  <div class="ob-card">
+    <!-- 1. Budget -->
+    <section class="ob-step" data-step="1">
+      <span class="pill">Budget</span>
+      <h2>How much do you want to spend?</h2>
+      <p class="sub">We'll keep every plan inside this number. You can change it any time.</p>
+      <div style="margin-bottom:16px"><div class="seg" id="period">
+        <button type="button" data-v="weekly" class="active">Weekly</button>
+        <button type="button" data-v="monthly">Monthly</button>
+      </div></div>
+      <div class="input-prefix"><span>BHD</span><input class="input money" id="amount" type="number" min="5" step="0.5" value="45" inputmode="decimal"></div>
+      <p class="small muted" style="margin-top:10px" id="budgetHint"></p>
+    </section>
+
+    <!-- 2. Household -->
+    <section class="ob-step" data-step="2">
+      <span class="pill">Household</span>
+      <h2>Who are you feeding?</h2>
+      <p class="sub">Portions and quantities are scaled to your household.</p>
+      <div class="field-row"><div><b>Adults</b><span class="small muted">13 years and older</span></div>
+        <div class="stepper" data-key="adults" data-min="1" data-max="10"><button type="button" data-d="-1">−</button><output>2</output><button type="button" data-d="1">+</button></div></div>
+      <div class="field-row"><div><b>Kids</b><span class="small muted">Under 13</span></div>
+        <div class="stepper" data-key="kids" data-min="0" data-max="10"><button type="button" data-d="-1">−</button><output>0</output><button type="button" data-d="1">+</button></div></div>
+      <div class="field" style="margin-top:18px"><label id="mtLabel">Which meals should we plan?</label>
+        <div class="option-grid mt-grid" id="mealTypes" role="group" aria-labelledby="mtLabel"></div></div>
+      <div class="form-error" id="mtErr" role="alert"></div>
+      <div class="field-row" style="border-top:1px solid var(--line)"><div><b>Days per week</b><span class="small muted">How many days to plan</span></div>
+        <div class="stepper" data-key="days" data-min="1" data-max="7"><button type="button" data-d="-1" aria-label="Fewer days">−</button><output>5</output><button type="button" data-d="1" aria-label="More days">+</button></div></div>
+      <p class="mt-total" id="mtTotal" aria-live="polite"></p>
+      <div id="mtWarn"></div>
+    </section>
+
+    <!-- 3. Preferences -->
+    <section class="ob-step" data-step="3">
+      <span class="pill">Preferences</span>
+      <h2>Make it yours.</h2>
+      <p class="sub">We'll never suggest a meal with something you can't eat.</p>
+      <div class="field"><label>How do you eat?</label>
+        <div class="option-grid" id="diet">
+          <button type="button" class="option on" data-v="anything"><b>Anything</b><span>Meat, fish and veg</span></button>
+          <button type="button" class="option" data-v="pescatarian"><b>Pescatarian</b><span>Fish, no meat</span></button>
+          <button type="button" class="option" data-v="vegetarian"><b>Vegetarian</b><span>No meat or fish</span></button>
+        </div></div>
+      <div class="field" style="margin-top:18px"><label>Allergies</label><div class="chips" id="allergies"></div></div>
+      <div class="field" style="margin-top:8px"><label for="dislikes">Anything you'd rather skip?</label>
+        <input class="input" id="dislikes" placeholder="e.g. mushrooms, salmon (comma separated)"></div>
+    </section>
+
+    <!-- 4. Store -->
+    <section class="ob-step" data-step="4">
+      <span class="pill">Store</span>
+      <h2>Where do you usually shop?</h2>
+      <p class="sub">Your grocery list and prices follow this store.</p>
+      <div class="option-grid" id="stores"></div>
+    </section>
+
+    <!-- 5. Pantry -->
+    <section class="ob-step" data-step="5">
+      <span class="pill">Kitchen</span>
+      <h2>What's already at home?</h2>
+      <p class="sub">We'll leave these off your list and build meals around them. Ready meals can fill a slot for free.</p>
+      <div id="pantry"></div>
+    </section>
+
+    <div class="form-error" id="err" style="margin-top:16px"></div>
+    <div class="ob-actions">
+      <button type="button" class="btn btn-ghost" id="back">Back</button>
+      <button type="button" class="btn btn-primary" id="next">Continue</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/planner.js"></script>
+<script src="js/db.api.js"></script>
+<script src="js/athome.js"></script>
+<script>
+(async () => {
+  const { user, profile } = await DB.guard({ requireOnboarded: false });
+  const $ = id => document.getElementById(id);
+  const TOTAL = 5;
+  let step = 1;
+
+  // working copy of the profile
+  const p = JSON.parse(JSON.stringify(profile));
+
+  // ---- Step 1
+  $('amount').value = p.budget.amount;
+  const setSeg = v => { p.budget.period = v; document.querySelectorAll('#period button').forEach(b => b.classList.toggle('active', b.dataset.v === v)); hint(); };
+  document.querySelectorAll('#period button').forEach(b => b.onclick = () => setSeg(b.dataset.v));
+  function hint() {
+    const a = parseFloat($('amount').value) || 0;
+    $('budgetHint').textContent = p.budget.period === 'monthly'
+      ? 'About ' + Planner.fmt(a * 12 / 52) + ' per week.'
+      : 'About ' + Planner.fmt(a * 52 / 12) + ' per month.';
+  }
+  $('amount').oninput = hint;
+  setSeg(p.budget.period);
+
+  // ---- Step 2
+  const vals = { adults: p.household.adults, kids: p.household.kids, days: Planner.daysOf(p) };
+  let types = Planner.mealTypesOf(p);
+  document.querySelectorAll('.stepper').forEach(s => {
+    const k = s.dataset.key, out = s.querySelector('output');
+    out.textContent = vals[k];
+    s.querySelectorAll('button').forEach(b => b.onclick = () => {
+      vals[k] = Math.min(+s.dataset.max, Math.max(+s.dataset.min, vals[k] + +b.dataset.d));
+      out.textContent = vals[k];
+      mealsHint();
+    });
+  });
+  $('mealTypes').innerHTML = MEAL_TYPES.map(t => `<button type="button" class="option" data-v="${t.id}"><b>${t.label}</b><span>${t.hint}</span></button>`).join('');
+  $('mealTypes').onclick = e => {
+    const o = e.target.closest('.option'); if (!o) return;
+    types = types.includes(o.dataset.v) ? types.filter(t => t !== o.dataset.v) : Planner.MEAL_TYPE_ORDER.filter(t => t === o.dataset.v || types.includes(t));
+    $('mtErr').textContent = types.length ? '' : 'Pick at least one meal to plan.';
+    mealsHint();
+  };
+  /* live "Breakfast and dinner on 5 days = 10 meals", and a gentle (never blocking) budget warning */
+  function mealsHint() {
+    document.querySelectorAll('#mealTypes .option').forEach(o => { const on = types.includes(o.dataset.v); o.classList.toggle('on', on); o.setAttribute('aria-pressed', on); });
+    $('mtTotal').className = 'mt-total' + (types.length ? '' : ' none');
+    $('mtTotal').textContent = types.length ? Planner.describeMeals(types, vals.days) : 'No meals selected yet';
+    const draft = { ...p, household: { adults: vals.adults, kids: vals.kids }, mealTypes: types, days: vals.days };
+    const min = types.length ? Planner.roughMinCost(draft) : 0, budget = Planner.weeklyBudget(draft);
+    $('mtWarn').innerHTML = min > budget
+      ? `<div class="ob-warn"><b>Heads up:</b> ${types.length * vals.days} meals for your household usually cost at least about ${Planner.fmt(min)} a week, and your budget is ${Planner.fmt(budget)}. You can continue and we will plan the cheapest week we can, or plan fewer meals.</div>`
+      : '';
+  }
+  mealsHint();
+
+  // ---- Step 3
+  const setDiet = v => { p.preferences.diet = v; document.querySelectorAll('#diet .option').forEach(o => o.classList.toggle('on', o.dataset.v === v)); };
+  document.querySelectorAll('#diet .option').forEach(o => o.onclick = () => setDiet(o.dataset.v));
+  setDiet(p.preferences.diet);
+  $('allergies').innerHTML = ALLERGENS.map(a => `<button type="button" class="chip ${p.preferences.allergies.includes(a.id) ? 'on' : ''}" data-v="${a.id}">${a.label}</button>`).join('');
+  $('allergies').onclick = e => {
+    const c = e.target.closest('.chip'); if (!c) return;
+    c.classList.toggle('on');
+    p.preferences.allergies = [...$('allergies').querySelectorAll('.chip.on')].map(x => x.dataset.v);
+  };
+  $('dislikes').value = (p.preferences.dislikes || []).join(', ');
+
+  // ---- Step 4
+  $('stores').innerHTML = STORES.map(s => `<button type="button" class="option ${p.store === s.id ? 'on' : ''}" data-v="${s.id}"><b>${esc(s.name)}</b><span>${s.id === 'nearest' ? 'Average local prices' : 'Prices from ' + esc(s.name)}</span></button>`).join('');
+  $('stores').onclick = e => {
+    const o = e.target.closest('.option'); if (!o) return;
+    p.store = o.dataset.v;
+    $('stores').querySelectorAll('.option').forEach(x => x.classList.toggle('on', x === o));
+  };
+
+  // ---- Step 5
+  AtHome.mount($('pantry'), p.pantry, ids => { p.pantry = ids; }, { inputId: 'pantrySearch' });
+
+  // ---- Navigation
+  function render() {
+    document.querySelectorAll('.ob-step').forEach(s => s.classList.toggle('active', +s.dataset.step === step));
+    $('bar').innerHTML = Array.from({ length: TOTAL }, (_, i) => `<span class="${i < step ? 'done' : ''}"></span>`).join('');
+    $('stepLabel').textContent = `Step ${step} of ${TOTAL}`;
+    $('back').style.visibility = step === 1 ? 'hidden' : 'visible';
+    $('next').textContent = step === TOTAL ? 'Build my plan' : 'Continue';
+    $('err').textContent = '';
+    if (step === 2) mealsHint();   // the budget from step 1 may have changed
+  }
+  function validate() {
+    if (step === 1) {
+      const a = parseFloat($('amount').value);
+      if (!(a >= 5)) { $('err').textContent = 'Please enter a budget of at least 5 BHD.'; return false; }
+      p.budget.amount = Math.round(a * 1000) / 1000;
+    }
+    if (step === 2) {
+      if (!types.length) { $('mtErr').textContent = 'Pick at least one meal to plan.'; $('err').textContent = ''; return false; }
+      p.household = { adults: vals.adults, kids: vals.kids }; p.mealTypes = types; p.days = vals.days; delete p.dinners;
+    }
+    if (step === 3) {
+      p.preferences.dislikes = $('dislikes').value.split(',').map(s => s.trim()).filter(Boolean);
+      const problem = Planner.checkProfile(p);
+      if (problem) { $('err').textContent = problem; return false; }
+    }
+    return true;
+  }
+  $('back').onclick = () => { if (step > 1) { step--; render(); } };
+  $('next').onclick = async () => {
+    if (!validate()) return;
+    if (step < TOTAL) { step++; render(); return; }
+    $('next').disabled = true; $('next').textContent = 'Building your plan…';
+    const problem = Planner.checkProfile(p);
+    if (problem) { $('err').textContent = problem; return; }
+    p.onboarded = true;
+    await DB.profile.save(user.uid, p);
+    const plan = Planner.generate(p);
+    await DB.plans.save(user.uid, plan.weekId, plan);
+    await DB.lists.save(user.uid, plan.weekId, Planner.groceryList(plan, p));
+    await DB.rewards.firstPlanBonus(user.uid);
+    location.href = 'app.html';
+  };
+  render();
+})();
+</script>
+</body>
+</html>

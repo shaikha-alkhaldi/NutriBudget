@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Share with class · NutriBudget</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b3a23'/%3E%3Cpath d='M46 14C25 14 14 26 14 40c0 3 .6 5.600 1.600 8C20 49 24 49 28 49c14 0 18-14 18-35z' fill='%238cc63f'/%3E%3Cpath d='M17 47C24 36 32 29 41 22' stroke='%230b3a23' stroke-width='3' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#0b3a23">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="NutriBudget">
+<link rel="stylesheet" href="/css/styles.css">
+<link rel="stylesheet" href="/css/mobile.css">
+<style>
+  body { background: var(--cream, #f6f5ef); }
+  .share-top { display: flex; justify-content: space-between; align-items: center; height: 64px; }
+  .share { min-height: calc(100vh - 64px); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 24px 12px; }
+  .share:fullscreen { min-height: 100vh; background: #f6f5ef; padding: 24px; }
+  .share:-webkit-full-screen { min-height: 100vh; background: #f6f5ef; padding: 24px; }
+  .share h1 { font-size: clamp(30px, 4vw, 52px); margin: 14px 0 10px; }
+  .share .sub { color: var(--muted); font-size: 18px; max-width: 560px; margin: 0 auto 28px; }
+  .btn-huge { height: 72px; padding: 0 40px; font-size: 22px; border-radius: 18px; }
+  .share-bar { width: 100%; max-width: 1100px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  .share-bar .grp { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .share-bar .btn { height: 40px; }
+  .share-bar select { height: 40px; width: auto; font-size: 14px; padding: 0 12px; }
+  .devices { background: var(--chip, #e4efd6); color: var(--ink); font-weight: 700; font-size: 14px; padding: 9px 14px; border-radius: 99px; }
+  .devices i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--lime, #8cc63f); margin-right: 8px; vertical-align: 1px; }
+  /* as big as fits with the text under it, but never under 60% of the screen height */
+  .qr { --qr: clamp(60vh, calc(100vh - 290px), 66vh); width: min(var(--qr), 86vw); height: min(var(--qr), 86vw); background: #fff; border-radius: 20px; padding: 10px; border: 1px solid var(--line); }
+  .qr svg { width: 100%; height: 100%; display: block; }
+  .addr { font-size: clamp(28px, min(5vw, 7.5vh), 76px); font-weight: 800; color: var(--ink); letter-spacing: -.03em; margin: 14px 0 6px; word-break: break-all; }
+  .line1 { font-size: clamp(16px, 2.4vh, 24px); color: var(--ink); font-weight: 600; margin: 0 0 4px; }
+  .line2 { font-size: clamp(14px, 2.1vh, 20px); color: var(--muted); margin: 0; }
+  .modes { display: inline-flex; background: #e9e8df; border-radius: 12px; padding: 4px; gap: 4px; }
+  .modes button { height: 36px; padding: 0 14px; border: 0; border-radius: 9px; background: none; font-weight: 700; font-size: 14px; color: var(--muted); }
+  .modes button[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+  .hint { font-size: 13px; color: var(--muted); }
+  .note { font-size: 20px; color: var(--ink); max-width: 640px; line-height: 1.5; margin: 0 auto 22px; }
+</style>
+</head>
+<body>
+<div class="container share-top">
+  <a href="/index.html" class="logo"><b>NutriBudget</b><span>Eat Better. Spend Smarter.</span></a>
+  <span class="small muted">Share with class</span>
+</div>
+
+<main class="share" id="stage">
+  <!-- before pressing the button -->
+  <div id="intro" hidden>
+    <span class="pill">Share with class</span>
+    <h1>Let your class try NutriBudget</h1>
+    <p class="sub">Everyone opens it on their own phone. Show a QR code on the projector and they scan it.</p>
+    <button class="btn btn-primary btn-huge" id="show" type="button">Show QR code for the class</button>
+    <p class="small muted" id="err" style="margin-top:14px"></p>
+  </div>
+
+  <!-- the QR code -->
+  <div id="qrView" hidden style="width:100%;display:flex;flex-direction:column;align-items:center">
+    <div class="share-bar">
+      <div class="grp">
+        <span class="devices" id="devices" aria-live="polite"><i></i>0 devices connected</span>
+        <div class="modes" role="group" aria-label="How people connect">
+          <button type="button" data-mode="online" aria-pressed="false">Online link (any network)</button>
+          <button type="button" data-mode="wifi" aria-pressed="false">Same Wi-Fi</button>
+        </div>
+        <label class="grp" id="pickWrap" hidden><span class="small muted">Network</span><select class="select" id="pick" aria-label="Network address"></select></label>
+        <span class="hint" id="offHint" hidden>Online sharing is off. Double-click Share Online to turn it on.</span>
+      </div>
+      <div class="grp">
+        <button class="btn btn-ghost" id="refresh" type="button">Refresh address</button>
+        <button class="btn btn-ghost" id="full" type="button">Full screen</button>
+      </div>
+    </div>
+    <div id="qrArea" style="display:flex;flex-direction:column;align-items:center">
+      <div class="qr" id="qr" role="img" aria-label="QR code"></div>
+      <div class="addr" id="addr"></div>
+      <p class="line1" id="line1">Connect to the same Wi-Fi, then scan with your phone camera</p>
+      <p class="line2">Create your own account, or try: <b>demo@nutribudget.app</b> / <b>demo1234</b></p>
+    </div>
+    <div id="msg" hidden style="margin-top:12vh">
+      <p class="note" id="msgText"></p>
+    </div>
+  </div>
+
+  <!-- opened on a phone or another computer -->
+  <div id="remote" hidden>
+    <span class="pill">Share with class</span>
+    <p class="note" style="margin-top:16px">Open this page on the presenting computer.</p>
+    <a class="btn btn-primary" href="/index.html">Go to NutriBudget</a>
+  </div>
+</main>
+
+<script src="/js/vendor/qrcode.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const views = ['intro', 'qrView', 'remote'];
+  const show = v => views.forEach(id => { $(id).hidden = id !== v; });
+  const OFF = 'Online sharing is off. Double-click Share Online to turn it on.';
+  const NONET = "This computer is not connected to a network. Connect to Wi-Fi or turn on your phone's hotspot, then press the button again.";
+  let data = null, timer = null, chosen = null, shown = null;   // chosen: the mode the presenter clicked, if any
+
+  async function network() {
+    const r = await fetch('/api/network', { cache: 'no-store' });
+    if (r.status === 403) return { remote: true };
+    if (!r.ok) throw new Error('NutriBudget did not answer (' + r.status + ').');
+    return r.json();
+  }
+  const devicesText = n => n + (n === 1 ? ' device' : ' devices') + ' connected';
+
+  // Online link by default while sharing is on, unless the presenter picked Same Wi-Fi
+  const mode = () => chosen || (data.publicUrl ? 'online' : 'wifi');
+
+  function fillPicker() {
+    const prev = $('pick').selectedOptions[0] && $('pick').selectedOptions[0].dataset.ip;
+    $('pick').innerHTML = data.addresses.map((a, i) => `<option value="${i}" data-ip="${a.ip}">${a.label} · ${a.ip}</option>`).join('');
+    const kept = data.addresses.findIndex(a => a.ip === prev);
+    const wifi = data.addresses.findIndex(a => /^Wi-Fi/.test(a.label));
+    $('pick').value = String(kept >= 0 ? kept : wifi >= 0 ? wifi : 0);
+  }
+
+  function render() {
+    const m = mode();
+    document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
+    $('devices').innerHTML = '<i></i>' + devicesText(data.connectedDevices);
+    $('pickWrap').hidden = m !== 'wifi' || data.addresses.length < 2;
+    $('offHint').hidden = !!data.publicUrl || m === 'online';
+    let url = null, message = null;
+    if (m === 'online') { if (data.publicUrl) url = data.publicUrl + '/'; else message = OFF; }
+    else if (data.addresses.length) { const a = data.addresses[+$('pick').value || 0]; url = 'http://' + a.ip + ':' + data.port + '/'; }
+    else message = NONET;
+    $('qrArea').hidden = !url; $('qrArea').style.display = url ? 'flex' : 'none';
+    $('msg').hidden = !message; $('msgText').textContent = message || '';
+    if (!url) { shown = null; return; }
+    $('line1').textContent = m === 'online' ? 'Works on Wi-Fi or mobile data' : 'Connect to the same Wi-Fi, then scan with your phone camera';
+    if (url === shown) return;   // nothing new to draw
+    shown = url;
+    const qr = qrcode(0, 'M'); qr.addData(url); qr.make();
+    $('qr').innerHTML = qr.createSvgTag({ cellSize: 8, margin: 4, scalable: true });
+    $('qr').setAttribute('aria-label', 'QR code for ' + url);
+    const text = url.replace(/\/$/, '');
+    $('addr').textContent = text;
+    $('addr').style.fontSize = `clamp(22px, min(5vw, 7.5vh, ${(150 / text.length).toFixed(2)}vw), 76px)`;   // long online links still fit on one line
+  }
+
+  async function load() {
+    $('err').textContent = '';
+    let d;
+    try { d = await network(); }
+    catch (e) { show('intro'); $('err').textContent = e.message; return; }
+    if (d.remote) { stopPolling(); show('remote'); return; }
+    data = d; fillPicker(); render(); show('qrView'); startPolling();
+  }
+
+  // every 5 seconds: device count, and the online link as soon as Share Online is ready
+  function startPolling() {
+    if (timer) return;
+    timer = setInterval(async () => {
+      if (document.hidden || !data) return;
+      try {
+        const d = await network();
+        if (!d || d.remote) return;
+        const addrChanged = JSON.stringify(d.addresses) !== JSON.stringify(data.addresses);
+        data = d; if (addrChanged) fillPicker(); render();
+      } catch (e) { /* try again next time */ }
+    }, 5000);
+  }
+  function stopPolling() { clearInterval(timer); timer = null; }
+
+  $('show').onclick = load;
+  $('refresh').onclick = () => { shown = null; load(); };
+  $('pick').onchange = render;
+  document.querySelectorAll('[data-mode]').forEach(b => { b.onclick = () => { chosen = b.dataset.mode; render(); }; });
+
+  const stage = $('stage');
+  const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+  $('full').onclick = () => {
+    if (fsEl()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else (stage.requestFullscreen || stage.webkitRequestFullscreen).call(stage);
+  };
+  const fsLabel = () => { $('full').textContent = fsEl() ? 'Exit full screen' : 'Full screen'; };
+  document.addEventListener('fullscreenchange', fsLabel);
+  document.addEventListener('webkitfullscreenchange', fsLabel);
+
+  // On a phone or another computer, say where to open it instead of showing the button
+  network().then(d => show(d.remote ? 'remote' : 'intro')).catch(e => { show('intro'); $('err').textContent = e.message; });
+})();
+</script>
+</body>
+</html>

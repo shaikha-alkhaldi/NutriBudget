@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NutriBudget feedback preview: at-home picker, meal types, week view</title>
+<!-- Static clickable mock for stakeholder review. Uses the real app stylesheets, so desktop and
+     phone (768px and below) render exactly as the app would. Sample data only, nothing is saved. -->
+<link rel="stylesheet" href="../css/styles.css">
+<link rel="stylesheet" href="../css/mobile.css">
+<style>
+/* ---------- Preview controls (mock only, not part of the app) ---------- */
+.fp-bar { background: #fff7e0; border-bottom: 1px solid #f1e2b0; }
+.fp-bar .container { display: flex; align-items: center; gap: 10px 16px; flex-wrap: wrap; padding-top: 10px; padding-bottom: 10px; }
+.fp-bar b { color: #6b5310; font-size: 13px; }
+.fp-bar .seg { background: #f3e7c2; }
+.fp-bar .seg button { height: 36px; }
+@media (max-width: 768px) {
+  .fp-bar .container { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: calc(env(safe-area-inset-top) + 8px) 12px 8px; }
+  .fp-bar .container::-webkit-scrollbar { display: none; }
+  .fp-bar b { display: none; }
+  .fp-bar .seg { flex: none; }
+  .fp-bar .seg button { padding: 0 12px; min-height: 40px; white-space: nowrap; }
+}
+
+/* =========================================================
+   NEW COMPONENTS (these are what would be added to the app CSS)
+   ========================================================= */
+
+/* At-home picker */
+.ah-search { position: relative; margin-bottom: 12px; }
+.ah-search svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--muted); pointer-events: none; }
+.ah-search .input { padding-left: 42px; }
+.ah-sel { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--cream); border-radius: 12px; padding: 10px 8px 10px 14px; margin-bottom: 6px; min-height: 48px; }
+.ah-sel div { min-width: 0; font-size: 13px; color: var(--muted); }
+.ah-sel div b { color: var(--ink); font-size: 14px; display: block; }
+.ah-sel div span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ah-sel .btn-text { height: 44px; padding: 0 12px; flex: none; }
+.ah-sel .btn-text:disabled { color: var(--muted); opacity: .6; cursor: default; }
+.ah-cat h4 { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 18px 0 8px 2px; display: flex; gap: 8px; align-items: baseline; }
+.ah-cat h4 small { font-size: 11px; font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--g700); }
+.ah-cat .note { font-size: 12px; color: var(--muted); margin: -4px 0 8px 2px; }
+.ah-none { text-align: center; color: var(--muted); font-size: 14px; padding: 24px 8px; }
+.ah-list .chip { min-height: 44px; }
+
+/* Meal types (household step) */
+.mt-grid { grid-template-columns: repeat(3, 1fr); }
+.mt-grid .option { position: relative; padding-right: 40px; }
+.mt-grid .option::after { content: ''; position: absolute; right: 14px; top: 16px; width: 20px; height: 20px; border-radius: 6px; border: 2px solid #cfd6c8; }
+.mt-grid .option.on::after { background: var(--g900) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3.2 3L15 6.5' stroke='%23fff' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat; border-color: var(--g900); }
+.mt-total { font-size: 14px; color: var(--ink); font-weight: 600; margin: 2px 0 0; }
+.mt-total span { color: var(--muted); font-weight: 500; }
+.ob-warn { margin-top: 14px; background: var(--sand); color: #5b4a1c; border-radius: 12px; padding: 12px 14px; font-size: 13px; line-height: 1.5; }
+.ob-warn b { color: #4a3b12; }
+
+/* Week view grouped by day */
+.wk-day { margin-bottom: 18px; }
+.wk-day-h { display: flex; justify-content: space-between; align-items: baseline; margin: 0 2px 8px; }
+.wk-day-h h4 { font-size: 15px; }
+.wk-day-h span { font-size: 12px; color: var(--muted); }
+.meal-card .day.mt-b, .m-meal .d.mt-b { color: #9a6a12; }
+.meal-card .day.mt-l, .m-meal .d.mt-l { color: var(--g700); }
+.tag.ready { background: var(--sand); color: #6b5310; }
+.m-hero .meals { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.14); font-size: 13px; color: #bcd3c4; }
+.m-hero .meals b { color: #fff; }
+.m-day-h { display: flex; justify-content: space-between; align-items: baseline; margin: 22px 2px 10px; }
+.m-day-h h3 { margin: 0; font-size: 18px; color: var(--ink); letter-spacing: -.02em; }
+.m-day-h span { font-size: 13px; color: var(--muted); }
+
+@media (max-width: 768px) {
+  .mt-grid { grid-template-columns: 1fr; }
+  .ah-search .input { height: 48px; font-size: 16px; }
+  .modal .ah-sel, .ob-card .ah-sel { position: sticky; top: 28px; z-index: 1; }
+  .ob-card .ah-sel { top: 0; }
+}
+</style>
+</head>
+<body>
+
+<div class="fp-bar" role="region" aria-label="Preview controls">
+  <div class="container">
+    <b>Feedback preview (mock data)</b>
+    <div class="seg" id="fpScreen">
+      <button type="button" data-v="pantry" class="active">At home picker</button>
+      <button type="button" data-v="household">Who are you feeding?</button>
+      <button type="button" data-v="week">Week view</button>
+    </div>
+    <div class="seg" id="fpWhere">
+      <button type="button" data-v="onboarding" class="active">In onboarding</button>
+      <button type="button" data-v="settings">In Settings / Me</button>
+    </div>
+  </div>
+</div>
+
+<div id="root"></div>
+<div class="modal-bg" id="modal"><div class="modal" id="modalBody" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(() => {
+  /* ---------------- Sample data ---------------- */
+  const TAXONOMY = ['Vegetables', 'Fruits', 'Protein', 'Dairy & Eggs', 'Bread & Bakery', 'Pantry', 'Frozen', 'Ready meals'];
+  const ITEMS = {
+    'Vegetables': ['Potatoes', 'Tomatoes', 'Onions', 'Garlic', 'Cucumbers', 'Spinach', 'Lettuce', 'Bell peppers', 'Carrots', 'Parsley & mint', 'Aubergine', 'Zucchini', 'Mushrooms', 'Broccoli', 'Sweet potatoes'],
+    'Fruits': ['Lemons', 'Strawberries', 'Mango', 'Bananas', 'Apples', 'Dates', 'Oranges', 'Avocado'],
+    'Protein': ['Chicken breast', 'Beef mince', 'Shrimp', 'White fish fillet', 'Salmon fillet', 'Smoked salmon', 'Frozen chicken strips', 'Chicken nuggets', 'Canned tuna', 'Lamb cubes', 'Turkey slices'],
+    'Dairy & Eggs': ['Eggs', 'Milk', 'Plain yogurt', 'Cream cheese', 'Labneh', 'Cheddar', 'Butter', 'Feta cheese', 'Halloumi', 'Mozzarella', 'Laban'],
+    'Bread & Bakery': ['Arabic bread', 'Tortillas', 'Sourdough bread', 'Toast bread', 'Burger buns'],
+    'Pantry': ['Basmati rice', 'Pasta', 'Egg noodles', 'Red lentils', 'Chickpeas (can)', 'Chopped tomatoes (can)', 'Tomato paste', 'Olive oil', 'Spice mix', 'Peanut butter', 'Oats', "Za'atar", 'Honey', 'Tahini', 'Bulgur', 'Sweetcorn (can)'],
+    'Frozen': ['Frozen mixed veg', 'Frozen peas', 'Frozen fries', 'Frozen berries', 'Frozen paratha'],
+    'Ready meals': ['Frozen pizza', 'Boxed mac and cheese', 'Instant noodles', 'Frozen lasagna', 'Frozen chicken biryani', 'Foul medames (can)']
+  };
+  const READY = {
+    'Frozen pizza': { emoji: '🍕', types: ['lunch', 'dinner'], serves: 3 },
+    'Boxed mac and cheese': { emoji: '🧀', types: ['lunch', 'dinner'], serves: 3 },
+    'Instant noodles': { emoji: '🍜', types: ['lunch'], serves: 1 },
+    'Frozen lasagna': { emoji: '🍝', types: ['lunch', 'dinner'], serves: 4 },
+    'Frozen chicken biryani': { emoji: '🍛', types: ['lunch', 'dinner'], serves: 2 },
+    'Foul medames (can)': { emoji: '🥫', types: ['breakfast', 'lunch'], serves: 2 }
+  };
+  // per-serving cost (BHD) in the mock; servings = 2 adults + 1 kid = 2.6
+  const POOL = {
+    breakfast: [
+      ['Oats with banana', '🥣', 10, .42], ["Labneh and za'atar toast", '🍞', 10, .38], ['Cheese omelette', '🍳', 12, .45],
+      ['Fruit and yogurt bowl', '🍓', 8, .55], ['Tortilla egg wrap', '🌯', 12, .48], ['Smoked salmon and cream cheese sourdough', '🥯', 10, .95],
+      ['Shakshuka', '🍳', 25, .52], ['Banana oat pancakes', '🥞', 20, .40]
+    ],
+    lunch: [
+      ['Tuna salad wrap', '🌯', 15, .70], ['Chickpea garden bowls', '🥗', 20, .66], ['Lentil soup and bread', '🍲', 30, .40],
+      ['Warm halloumi salad', '🧀', 15, .92], ['Chicken shawarma bowl', '🥘', 30, 1.05], ['Hummus and veggie plate', '🥙', 10, .55],
+      ['Chicken tortilla wrap', '🌯', 20, .85]
+    ],
+    dinner: [
+      ['Lemon herb chicken', '🍋', 35, 1.10], ['Tomato lentil pasta', '🍝', 25, .58], ['Chicken machboos', '🍛', 60, 1.02],
+      ['Garlic shrimp rice', '🍤', 25, 1.25], ['Red lentil dal & rice', '🍲', 35, .45], ['Baked salmon & potatoes', '🍣', 35, 1.60],
+      ['Chicken veggie stir-fry', '🥢', 20, .98], ['Beef kofta & salad', '🥙', 30, 1.15]
+    ]
+  };
+  const SERV = 2.6;
+  const TYPES = [['breakfast', 'Breakfast', 'Quick mornings'], ['lunch', 'Lunch', 'Midday meals'], ['dinner', 'Dinner', 'Evening meals']];
+  const DAY_SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const DAY_LONG = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  const BUDGET = 20;   // the onboarding budget in this mock, low enough to show the warning
+
+  /* ---------------- State ---------------- */
+  const st = {
+    screen: 'pantry', where: 'onboarding', q: '',
+    home: new Set(['Basmati rice', 'Olive oil', 'Spice mix', 'Onions', 'Milk', 'Bananas', 'Frozen pizza', 'Boxed mac and cheese']),
+    adults: 2, kids: 1, types: new Set(['breakfast', 'dinner']), days: 5, typeErr: false,
+    swaps: {}   // slot key -> pool offset
+  };
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const fmt = n => (Math.round(n * 1000) / 1000).toFixed(3);
+  const phone = () => matchMedia('(max-width: 768px)').matches;
+  const ICON = {
+    search: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M14 14l4 4"/></svg>',
+    plan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
+    list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg>',
+    rewards: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>',
+    settings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
+    plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+    x: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>'
+  };
+
+  function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2200); }
+  function closeSheet() { $('modal').classList.remove('open'); }
+  function sheet(html) { $('modalBody').innerHTML = html; $('modal').classList.add('open'); }
+  $('modal').onclick = e => { if (e.target === $('modal') || e.target.closest('[data-close]')) closeSheet(); };
+  addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+  const sheetHead = (t, sub) => `<button class="m-grab" type="button" aria-label="Close" data-close><i></i></button><div class="m-shd"><h3>${t}${sub ? `<p>${sub}</p>` : ''}</h3><button class="m-x" type="button" data-close aria-label="Close">${ICON.x}</button></div>`;
+
+  /* ---------------- Meal-type wording ---------------- */
+  const typeNames = () => TYPES.filter(t => st.types.has(t[0])).map(t => t[1]);
+  function joinWords(a) { return a.length <= 1 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
+  function mealsLine() {
+    const n = st.types.size * st.days;
+    const words = joinWords(typeNames());
+    return `${words.charAt(0) + words.slice(1).toLowerCase()} on ${st.days} ${st.days === 1 ? 'day' : 'days'} = ${n} ${n === 1 ? 'meal' : 'meals'}`;
+  }
+  function mealWords() { const w = joinWords(typeNames()); return w.charAt(0) + w.slice(1).toLowerCase(); }
+  function roughMin() {
+    let c = 0;
+    for (const t of st.types) c += Math.min(...POOL[t].map(r => r[3])) * SERV * st.days;
+    return c;
+  }
+
+  /* ---------------- Picker ---------------- */
+  function pickerHTML() {
+    return `<div class="ah-search">${ICON.search}<input class="input" type="search" id="ahQ" placeholder="Search, e.g. milk, mango, pizza" aria-label="Search foods" value="${esc(st.q)}" autocomplete="off"></div>
+      <div class="ah-sel" id="ahSel"></div>
+      <div class="ah-list" id="ahList"></div>`;
+  }
+  function renderPicker() {
+    const q = st.q.trim().toLowerCase();
+    const sel = [...st.home];
+    $('ahSel').innerHTML = `<div><b>Selected (${sel.length})</b><span>${sel.length ? esc(sel.slice(0, 4).join(', ')) + (sel.length > 4 ? ` +${sel.length - 4} more` : '') : 'Nothing yet. Tap what you have.'}</span></div>
+      <button type="button" class="btn btn-text" id="ahClear" ${sel.length ? '' : 'disabled'}>Clear</button>`;
+    let shown = 0;
+    const html = TAXONOMY.map(cat => {
+      const catHit = q && cat.toLowerCase().includes(q);
+      const items = ITEMS[cat].filter(n => !q || catHit || n.toLowerCase().includes(q));
+      if (!items.length) return '';
+      shown += items.length;
+      const on = ITEMS[cat].filter(n => st.home.has(n)).length;
+      return `<div class="ah-cat"><h4>${cat}${on ? `<small>${on} selected</small>` : ''}</h4>
+        ${cat === 'Ready meals' ? '<p class="note">We can plan up to 2 of these a week, at no cost.</p>' : ''}
+        <div class="chips">${items.map(n => `<button type="button" class="chip ${st.home.has(n) ? 'on' : ''}" aria-pressed="${st.home.has(n)}" data-ah="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`;
+    }).join('');
+    $('ahList').innerHTML = shown ? html : `<p class="ah-none">No foods match "${esc(st.q)}". We list common foods only for now.</p>`;
+  }
+  function bindPicker() {
+    $('ahQ').oninput = e => { st.q = e.target.value; renderPicker(); };
+    $('ahSel').onclick = e => { if (e.target.closest('#ahClear')) { st.home.clear(); renderPicker(); } };
+    $('ahList').onclick = e => {
+      const c = e.target.closest('[data-ah]'); if (!c) return;
+      const n = c.dataset.ah;
+      st.home.has(n) ? st.home.delete(n) : st.home.add(n);
+      renderPicker();
+    };
+    renderPicker();
+  }
+
+  /* ---------------- Household ---------------- */
+  function householdHTML() {
+    const stp = (k, min, max) => `<div class="stepper" data-key="${k}" data-min="${min}" data-max="${max}"><button type="button" data-d="-1" aria-label="Fewer">−</button><output>${st[k]}</output><button type="button" data-d="1" aria-label="More">+</button></div>`;
+    return `<div class="field-row"><div><b>Adults</b><span class="small muted">13 years and older</span></div>${stp('adults', 1, 10)}</div>
+      <div class="field-row"><div><b>Kids</b><span class="small muted">Under 13</span></div>${stp('kids', 0, 10)}</div>
+      <div class="field" style="margin-top:18px"><label>Which meals should we plan?</label>
+        <div class="option-grid mt-grid" id="mtTypes">${TYPES.map(([v, l, s]) => `<button type="button" class="option ${st.types.has(v) ? 'on' : ''}" aria-pressed="${st.types.has(v)}" data-v="${v}"><b>${l}</b><span>${s}</span></button>`).join('')}</div></div>
+      <div class="form-error" id="mtErr"></div>
+      <div class="field-row" style="border-top:1px solid var(--line)"><div><b>Days per week</b><span class="small muted">How many days to plan</span></div>${stp('days', 1, 7)}</div>
+      <p class="mt-total" id="mtTotal" aria-live="polite"></p>
+      <div id="mtWarn"></div>`;
+  }
+  function renderHousehold() {
+    document.querySelectorAll('.stepper output').forEach(o => { o.textContent = st[o.parentNode.dataset.key]; });
+    document.querySelectorAll('#mtTypes .option').forEach(o => { const on = st.types.has(o.dataset.v); o.classList.toggle('on', on); o.setAttribute('aria-pressed', on); });
+    $('mtErr').textContent = st.typeErr ? 'Pick at least one meal to plan.' : '';
+    $('mtTotal').innerHTML = st.types.size ? esc(mealsLine()) : '<span>No meals selected yet</span>';
+    const min = roughMin();
+    $('mtWarn').innerHTML = st.types.size && st.where === 'onboarding' && min > BUDGET
+      ? `<div class="ob-warn"><b>Heads up:</b> ${st.types.size * st.days} meals for your household usually cost at least about ${fmt(min)} BHD a week, and your budget is ${fmt(BUDGET)} BHD. You can continue and we will plan the cheapest week we can, or plan fewer meals.</div>` : '';
+  }
+  function bindHousehold() {
+    document.querySelectorAll('.stepper').forEach(s => s.onclick = e => {
+      const b = e.target.closest('button'); if (!b) return;
+      st[s.dataset.key] = Math.min(+s.dataset.max, Math.max(+s.dataset.min, st[s.dataset.key] + +b.dataset.d));
+      renderHousehold();
+    });
+    $('mtTypes').onclick = e => {
+      const o = e.target.closest('.option'); if (!o) return;
+      st.types.has(o.dataset.v) ? st.types.delete(o.dataset.v) : st.types.add(o.dataset.v);
+      st.typeErr = st.types.size === 0;
+      renderHousehold();
+    };
+    renderHousehold();
+  }
+  function trySave() {
+    if (!st.types.size) { st.typeErr = true; renderHousehold(); return false; }
+    return true;
+  }
+
+  /* ---------------- Mock week ---------------- */
+  function buildWeek() {
+    const order = TYPES.map(t => t[0]).filter(t => st.types.has(t));
+    const slots = [];
+    const used = { breakfast: 0, lunch: 0, dinner: 0 };
+    for (let d = 0; d < st.days; d++) for (const t of order) {
+      const key = d + t;
+      const pool = POOL[t];
+      const r = pool[(used[t]++ + (st.swaps[key] || 0)) % pool.length];
+      slots.push({ key, d, t, name: r[0], emoji: r[1], minutes: r[2], cost: r[3] * SERV });
+    }
+    // ready meals at home: each fills at most one suitable slot, at most 2 a week, spread out from midweek
+    const ready = [...st.home].filter(n => READY[n]).slice(0, 2);
+    const order2 = slots.map((s, i) => i).sort((a, b) => Math.abs(slots[a].d - 2.5) - Math.abs(slots[b].d - 2.5));
+    const takenDays = new Set();
+    for (const n of ready) {
+      const i = order2.find(i => READY[n].types.includes(slots[i].t) && !slots[i].ready && !takenDays.has(slots[i].d));
+      if (i === undefined) continue;
+      takenDays.add(slots[i].d);
+      slots[i] = { ...slots[i], name: n, emoji: READY[n].emoji, minutes: 15, cost: 0, ready: true, packs: Math.ceil(SERV / READY[n].serves) };
+    }
+    return slots;
+  }
+  const typeLabel = t => ({ breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner' })[t];
+  const tcls = t => ({ breakfast: 'mt-b', lunch: 'mt-l', dinner: '' })[t];
+
+  function weekDesktop(slots, total) {
+    const left = BUDGET + 15 - total;   // mock uses 45 BHD here so the bar is not full
+    const byDay = groupDays(slots);
+    return `<div class="page-head">
+        <div><h1>Hi Demo, here is your week</h1><p>15 Dec to 21 Dec · 2026-W51</p></div>
+        <div class="actions" style="display:flex;gap:8px"><button class="btn btn-ghost" type="button">New plan</button><button class="btn btn-primary" type="button">Open grocery list</button></div>
+      </div>
+      <div class="dash-grid">
+        <aside style="display:grid;gap:14px">
+          <div class="budget-card" style="border:1px solid var(--line)">
+            <div class="top"><div><div class="tiny" style="font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em">Weekly budget</div><div class="amount money">45.000 BHD</div></div>
+              <span class="pill" style="text-transform:none;letter-spacing:0;font-size:12px">3 people</span></div>
+            <div class="row"><span class="muted">Meals planned</span><b>${slots.length}</b></div>
+            <div class="row" style="margin-top:0"><span class="muted">Planned so far</span><b class="money">${fmt(total)} BHD</b></div>
+            <div class="progress"><span style="width:${Math.min(100, total / 45 * 100)}%"></span></div>
+            <p class="tiny" style="margin-top:10px"><span class="muted">${fmt(left)} BHD left to spend</span></p>
+          </div>
+          <div class="card">
+            <div class="kv"><span class="muted">Store</span><b>Carrefour</b></div>
+            <div class="kv"><span class="muted">Meals</span><b>${esc(mealWords())}, ${st.days} ${st.days === 1 ? 'day' : 'days'}</b></div>
+            <div class="kv"><span class="muted">Eating</span><b>Anything</b></div>
+            <div class="kv"><span class="muted">Points</span><b>420 pts</b></div>
+          </div>
+        </aside>
+        <div>
+          <div class="row" style="display:flex;justify-content:space-between;margin-bottom:10px"><span class="eyebrow">This week's meals</span><span class="small muted">${slots.length} meals planned</span></div>
+          ${byDay.map(([d, list]) => `<div class="wk-day"><div class="wk-day-h"><h4>${DAY_LONG[d]}</h4><span>${list.length} ${list.length === 1 ? 'meal' : 'meals'} · ${fmt(list.reduce((s, m) => s + m.cost, 0))} BHD</span></div>
+            <div class="meal-list">${list.map(m => `<article class="meal-card">
+              <div class="thumb ${m.t === 'lunch' ? 'g' : ''}">${m.emoji}</div>
+              <div><div class="day ${tcls(m.t)}">${typeLabel(m.t)}</div><div class="title">${esc(m.name)}</div>
+                <div class="meta">${m.ready ? `<span class="tag ready">Ready meal · At home</span><span>${m.packs} ${m.packs === 1 ? 'pack' : 'packs'}</span>` : `<span>${m.minutes} min</span><span>2.6 servings</span>`}</div></div>
+              <div class="right"><span class="cost money">${fmt(m.cost)} BHD</span>
+                <div class="swap-wrap"><button class="btn btn-ghost btn-sm" type="button" data-swap="${m.key}">Change meal</button>
+                  <div class="swap-menu" id="sw-${m.key}">
+                    <button type="button" data-mode="cheaper" data-k="${m.key}">💰 Make it cheaper</button>
+                    <button type="button" data-mode="healthier" data-k="${m.key}">🥦 Make it healthier</button>
+                    <button type="button" data-mode="faster" data-k="${m.key}">⏱️ Make it faster</button>
+                    <button type="button" data-mode="new" data-k="${m.key}">🔄 Something new</button>
+                  </div></div></div>
+            </article>`).join('')}</div></div>`).join('')}
+        </div>
+      </div>`;
+  }
+  function groupDays(slots) {
+    const out = [];
+    for (const s of slots) { const last = out[out.length - 1]; if (last && last[0] === s.d) last[1].push(s); else out.push([s.d, [s]]); }
+    return out;
+  }
+  function dock(active) {
+    const tabs = [['plan', 'Week'], ['list', 'List'], ['rewards', 'Rewards'], ['settings', 'Me']];
+    return `<div class="m-dock"><nav class="m-tabs glass" role="tablist" aria-label="Main">
+      ${tabs.map(([v, l]) => `<button class="m-tab" role="tab" type="button" aria-selected="${v === active}" style="${v === active ? 'background:var(--chip)' : ''}">${ICON[v]}<span>${l}</span>${v === 'list' ? '<em class="m-badge">14</em>' : ''}</button>`).join('')}
+      </nav><button class="m-plus glass" type="button" aria-label="Quick actions"><i>${ICON.plus}</i></button></div>`;
+  }
+  function weekPhone(slots, total) {
+    return `<div class="m-top"><div><div class="m-eyebrow">15 to 21 Dec · Week 51</div><h1 class="m-title">This week</h1></div><button class="m-avatar" type="button" aria-label="Me">D</button></div>
+      <div class="m-hero">
+        <div class="row"><div><div class="lbl">Weekly budget</div><div class="amt">45.000 BHD</div></div><span class="ppl">3 people</span></div>
+        <div class="m-bar"><span style="transform:scaleX(${Math.min(1, total / 45)})"></span></div>
+        <div class="sub"><span>Planned <b>${fmt(total)}</b></span><span><b>${fmt(45 - total)}</b> left</span></div>
+        <div class="meals"><b>${slots.length} meals</b> · ${esc(joinWords(typeNames()).toLowerCase())} on ${st.days} ${st.days === 1 ? 'day' : 'days'}</div>
+      </div>
+      ${groupDays(slots).map(([d, list]) => `<div class="m-day-h"><h3>${DAY_LONG[d]}</h3><span>${list.length} ${list.length === 1 ? 'meal' : 'meals'}</span></div>
+        <div class="m-list">${list.map(m => `<div class="m-swipe"><div class="act" aria-hidden="true">Make it<br>cheaper</div>
+          <div class="m-meal" data-k="${m.key}" role="button" tabindex="0">
+            <div class="m-thumb ${m.t === 'lunch' ? 'g' : ''}" aria-hidden="true">${m.emoji}</div>
+            <div><div class="d ${tcls(m.t)}">${typeLabel(m.t)}</div><div class="n">${esc(m.name)}</div><div class="m">${m.ready ? '<i class="m-home" style="margin-left:0">Ready meal · At home</i>' : m.minutes + ' min'}</div></div>
+            <div class="r"><span class="c">${fmt(m.cost)}</span><button class="m-mini" type="button" data-mchange="${m.key}" aria-label="Change ${DAY_LONG[m.d]}'s ${typeLabel(m.t).toLowerCase()}">Change</button></div>
+          </div></div>`).join('')}</div>`).join('')}
+      <p class="m-hint">Swipe a meal left to make it cheaper</p>`;
+  }
+  function renderWeek() {
+    const slots = buildWeek();
+    const total = slots.reduce((s, m) => s + m.cost, 0) * 0.92;   // whole packs and shared staples, roughly
+    $('root').innerHTML = `<header class="app-header"><div class="container bar"><a class="logo"><b>NutriBudget</b><span>Eat Better. Spend Smarter.</span></a>
+        <nav class="app-tabs"><button class="active" type="button">This week</button><button type="button">Grocery list</button><button type="button">Rewards</button><button type="button">Settings</button></nav>
+        <div class="user-menu"><button class="avatar" type="button" aria-label="Account menu">D</button></div></div></header>
+      <main class="app-main container"><section class="view active">${weekDesktop(slots, total)}<div class="m-screen">${weekPhone(slots, total)}</div></section></main>${dock('plan')}`;
+    bindWeek(slots);
+  }
+  function swapSlot(key, mode) {
+    const t = key.replace(/^\d/, '');
+    const was = buildWeek().find(s => s.key === key);
+    st.swaps[key] = (st.swaps[key] || 0) + (mode === 'cheaper' ? 3 : 1);
+    if (was && was.ready) st.home.delete(was.name);   // swapping out a ready meal frees the slot
+    const now = buildWeek().find(s => s.key === key);
+    renderWeek();
+    toast(`${typeLabel(t)} changed to ${now.name}. Still a ${typeLabel(t).toLowerCase()}.`);
+  }
+  function bindWeek(slots) {
+    const root = $('root');
+    root.onclick = e => {
+      const sw = e.target.closest('[data-swap]');
+      if (sw) {
+        e.stopPropagation();
+        const m = $('sw-' + sw.dataset.swap), was = m.classList.contains('open');
+        document.querySelectorAll('.swap-menu.open').forEach(x => x.classList.remove('open'));
+        if (!was) m.classList.add('open');
+        return;
+      }
+      const md = e.target.closest('[data-mode]');
+      if (md) { swapSlot(md.dataset.k, md.dataset.mode); return; }
+      const mc = e.target.closest('[data-mchange]');
+      if (mc) {
+        const s = slots.find(x => x.key === mc.dataset.mchange);
+        const alt = (n) => POOL[s.t][(POOL[s.t].findIndex(r => r[0] === s.name) + n + POOL[s.t].length) % POOL[s.t].length];
+        const c = alt(3);
+        sheet(sheetHead(`Change ${DAY_LONG[s.d]}'s ${typeLabel(s.t).toLowerCase()}`, `${esc(s.name)} · ${fmt(s.cost)} BHD`) + `<div class="m-sb">
+          <button class="m-opt" type="button" data-mode="cheaper" data-k="${s.key}"><span class="ic">💰</span><span><b>Make it cheaper</b><small>${esc(c[0])}</small></span>${c[3] * SERV < s.cost ? `<span class="delta">−${fmt(s.cost - c[3] * SERV)}</span>` : ''}</button>
+          <button class="m-opt" type="button" data-mode="healthier" data-k="${s.key}"><span class="ic">🥦</span><span><b>Make it healthier</b><small>${esc(alt(1)[0])} · Healthier pick</small></span></button>
+          <button class="m-opt" type="button" data-mode="faster" data-k="${s.key}"><span class="ic">⏱️</span><span><b>Make it faster</b><small>${esc(alt(2)[0])} · ${alt(2)[2]} min</small></span></button>
+          <button class="m-opt" type="button" data-mode="new" data-k="${s.key}"><span class="ic">🔄</span><span><b>Something new</b><small>Another ${typeLabel(s.t).toLowerCase()} idea</small></span></button></div>`);
+        $('modalBody').onclick = ev => { const b = ev.target.closest('[data-mode]'); if (b) { closeSheet(); swapSlot(b.dataset.k, b.dataset.mode); } };
+        return;
+      }
+      document.querySelectorAll('.swap-menu.open').forEach(x => x.classList.remove('open'));
+    };
+    // swipe left on phone = make it cheaper (same behaviour as the app)
+    root.querySelectorAll('.m-meal').forEach(el => {
+      let x0 = null, dx = 0;
+      el.addEventListener('pointerdown', e => { if (!e.target.closest('button')) { x0 = e.clientX; dx = 0; } });
+      el.addEventListener('pointermove', e => { if (x0 === null) return; dx = Math.min(0, Math.max(-130, e.clientX - x0)); if (dx < -6) { el.classList.add('drag'); el.parentNode.classList.add('dragging'); el.style.transform = `translateX(${dx}px)`; } });
+      const end = () => { if (x0 === null) return; x0 = null; el.classList.remove('drag'); el.parentNode.classList.remove('dragging'); el.style.transform = ''; if (dx < -90) swapSlot(el.dataset.k, 'cheaper'); };
+      el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+    });
+  }
+
+  /* ---------------- Screens ---------------- */
+  function obShell(step, pill, title, sub, body) {
+    return `<div class="container" style="max-width:720px">
+      <div class="ob-top"><a class="logo"><b>NutriBudget</b><span>Eat Better. Spend Smarter.</span></a><span class="small muted">Step ${step} of 5</span></div>
+      <div class="ob-progress">${[1, 2, 3, 4, 5].map(i => `<span class="${i <= step ? 'done' : ''}"></span>`).join('')}</div>
+      <div class="ob-card"><section class="ob-step active"><span class="pill">${pill}</span><h2>${title}</h2><p class="sub">${sub}</p>${body}</section>
+        <div class="ob-actions"><button type="button" class="btn btn-ghost">Back</button><button type="button" class="btn btn-primary" id="obNext">${step === 5 ? 'Build my plan' : 'Continue'}</button></div></div></div>`;
+  }
+  function meRows(openKind) {
+    const homeN = st.home.size;
+    return `<div class="m-top"><div><h1 class="m-title">Me</h1></div></div>
+      <div class="m-me"><span class="m-avatar">D</span><div><b>Demo Family</b><span>demo@nutribudget.app</span></div></div>
+      <div class="m-sh"><h3>My plan</h3></div>
+      <div class="m-card">
+        <button class="m-set" type="button">Budget<span><em>45.000 BHD weekly</em></span></button>
+        <button class="m-set" type="button" data-open="household">Household<span><em>${st.adults} adults, ${st.kids} ${st.kids === 1 ? 'kid' : 'kids'}</em></span></button>
+        <button class="m-set" type="button" data-open="household">Meals to plan<span><em>${st.types.size * st.days} meals a week</em></span></button>
+        <button class="m-set" type="button">How I eat<span><em>Anything</em></span></button>
+        <button class="m-set" type="button">Allergies<span><em>Nuts</em></span></button>
+        <button class="m-set" type="button">Store<span><em>Carrefour</em></span></button>
+        <button class="m-set" type="button" data-open="pantry">At home<span><em>${homeN} ${homeN === 1 ? 'item' : 'items'}</em></span></button>
+      </div>`;
+  }
+  function settingsDesktop(kind) {
+    const card = kind === 'pantry'
+      ? `<div class="card"><h3 style="margin-bottom:16px">Food</h3>
+          <div class="field"><label>How do you eat?</label><div class="option-grid"><button type="button" class="option on"><b>Anything</b><span>Meat, fish and veg</span></button><button type="button" class="option"><b>Pescatarian</b><span>Fish, no meat</span></button><button type="button" class="option"><b>Vegetarian</b><span>No meat or fish</span></button></div></div>
+          <div class="field"><label for="ahQ">Already at home</label><div>${pickerHTML()}</div></div></div>`
+      : `<div class="card"><h3 style="margin-bottom:16px">Budget &amp; household</h3>
+          <div class="field"><label>Budget period</label><div><div class="seg"><button type="button" class="active">Weekly</button><button type="button">Monthly</button></div></div></div>
+          <div class="field"><label>Amount (BHD)</label><input class="input" type="number" value="45"></div>
+          ${householdHTML()}</div>`;
+    return `<div class="page-head"><div><h1>Settings</h1><p>Changes apply to your next plan.</p></div></div>
+      <div style="display:grid;gap:16px;max-width:720px">${card}
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-primary" type="button" id="dSave">Save changes</button><button class="btn btn-ghost" type="button" id="dSave2">Save and rebuild this week</button></div></div>`;
+  }
+  function openMeSheet(kind) {
+    const body = kind === 'pantry' ? pickerHTML() : householdHTML();
+    sheet(sheetHead(kind === 'pantry' ? 'At home' : 'Household and meals', kind === 'pantry' ? 'These stay off your list and cost nothing' : '') +
+      `<div class="m-sb">${body}</div><div class="m-actions"><button class="m-btn" type="button" id="mSave">Save</button>${kind === 'household' ? '<button class="m-btn ghost" type="button" id="mSave2">Save and rebuild this week</button>' : ''}<button class="m-btn ghost" type="button" data-close>Cancel</button></div>`);
+    kind === 'pantry' ? bindPicker() : bindHousehold();
+    $('modalBody').onclick = e => {
+      if (e.target.closest('#mSave, #mSave2')) {
+        if (kind === 'household' && !trySave()) return;
+        closeSheet(); toast('Saved.'); render();
+      }
+    };
+  }
+
+  function render() {
+    closeSheet();
+    document.querySelectorAll('#fpScreen button').forEach(b => b.classList.toggle('active', b.dataset.v === st.screen));
+    document.querySelectorAll('#fpWhere button').forEach(b => b.classList.toggle('active', b.dataset.v === st.where));
+    $('fpWhere').hidden = st.screen === 'week';
+    if (st.screen === 'week') { renderWeek(); return; }
+    const kind = st.screen;
+    if (st.where === 'onboarding') {
+      $('root').innerHTML = kind === 'pantry'
+        ? obShell(5, 'Kitchen', "What's already at home?", "We'll leave these off your list and build meals around them. Ready meals can fill a slot for free.", pickerHTML())
+        : obShell(2, 'Household', 'Who are you feeding?', 'Portions and quantities are scaled to your household.', householdHTML());
+      kind === 'pantry' ? bindPicker() : bindHousehold();
+      $('obNext').onclick = () => {
+        if (kind === 'household') { if (trySave()) { st.screen = 'week'; render(); } }
+        else { st.screen = 'week'; render(); }
+      };
+      return;
+    }
+    // Settings (desktop) / Me (phone)
+    $('root').innerHTML = `<header class="app-header"><div class="container bar"><a class="logo"><b>NutriBudget</b><span>Eat Better. Spend Smarter.</span></a>
+        <nav class="app-tabs"><button type="button">This week</button><button type="button">Grocery list</button><button type="button">Rewards</button><button type="button" class="active">Settings</button></nav>
+        <div class="user-menu"><button class="avatar" type="button" aria-label="Account menu">D</button></div></div></header>
+      <main class="app-main container"><section class="view active">${phone() ? '' : settingsDesktop(kind)}<div class="m-screen">${meRows()}</div></section></main>${dock('settings')}`;
+    if (phone()) openMeSheet(kind);
+    else {
+      kind === 'pantry' ? bindPicker() : bindHousehold();
+      $('dSave').onclick = $('dSave2').onclick = () => { if (kind === 'household' && !trySave()) return; toast('Settings saved.'); };
+    }
+    $('root').onclick = e => { const o = e.target.closest('[data-open]'); if (o) openMeSheet(o.dataset.open); };
+  }
+
+  $('fpScreen').onclick = e => { const b = e.target.closest('button'); if (b) { st.screen = b.dataset.v; render(); } };
+  $('fpWhere').onclick = e => { const b = e.target.closest('button'); if (b) { st.where = b.dataset.v; render(); } };
+  matchMedia('(max-width: 768px)').addEventListener('change', render);
+  // deep links for screenshots: #pantry, #household-settings, #week ...
+  const h = location.hash.slice(1).split('-');
+  if (['pantry', 'household', 'week'].includes(h[0])) st.screen = h[0];
+  if (h[1] === 'settings') st.where = 'settings';
+  if (h[2] && h[2].startsWith('all')) { st.types = new Set(['breakfast', 'lunch', 'dinner']); if (h[2] === 'all7') st.days = 7; }
+  if (h[2] === 'none') { st.types.clear(); st.typeErr = true; }
+  if (h[2] && h[2].startsWith('q')) st.q = decodeURIComponent(h[2].slice(1));
+  render();
+})();
+</script>
+</body>
+</html>

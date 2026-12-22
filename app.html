@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My plan · NutriBudget</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b3a23'/%3E%3Cpath d='M46 14C25 14 14 26 14 40c0 3 .6 5.600 1.600 8C20 49 24 49 28 49c14 0 18-14 18-35z' fill='%238cc63f'/%3E%3Cpath d='M17 47C24 36 32 29 41 22' stroke='%230b3a23' stroke-width='3' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#0b3a23">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="NutriBudget">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/mobile.css">
+<style>
+  @media print {
+    .app-header, .page-head .actions, .demo-banner, #view-plan, #view-rewards, #view-settings { display: none !important; }
+    #view-list { display: block !important; }
+    body { background: #fff; }
+  }
+</style>
+</head>
+<body>
+<div class="demo-banner" id="demoBanner" hidden>Demo mode: data is saved only in this browser.</div>
+
+<header class="app-header">
+  <div class="container bar">
+    <a href="index.html" class="logo"><b>NutriBudget</b><span>Eat Better. Spend Smarter.</span></a>
+    <nav class="app-tabs" id="tabs">
+      <button data-view="plan" class="active">This week</button>
+      <button data-view="list">Grocery list</button>
+      <button data-view="rewards">Rewards</button>
+      <button data-view="settings">Settings</button>
+    </nav>
+    <div class="user-menu">
+      <button class="avatar" id="avatar" aria-label="Account menu">A</button>
+      <div class="menu" id="menu">
+        <div class="who"><b id="whoName"></b><span class="small muted" id="whoEmail"></span></div>
+        <button data-go="settings">Settings</button>
+        <button id="signOut">Sign out</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="app-main container">
+
+  <!-- ================= THIS WEEK ================= -->
+  <section class="view active" id="view-plan">
+    <div class="page-head">
+      <div><h1 id="hello">This week</h1><p id="weekLabel"></p></div>
+      <div class="actions" style="display:flex;gap:8px">
+        <button class="btn btn-ghost" id="regen">New plan</button>
+        <button class="btn btn-primary" data-go="list">Open grocery list</button>
+      </div>
+    </div>
+    <div class="dash-grid">
+      <aside style="display:grid;gap:14px">
+        <div class="budget-card" style="border:1px solid var(--line)">
+          <div class="top">
+            <div><div class="tiny" style="font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em">Weekly budget</div>
+              <div class="amount money" id="bAmount"></div></div>
+            <span class="pill" style="text-transform:none;letter-spacing:0;font-size:12px" id="bPeople"></span>
+          </div>
+          <div class="row"><span class="muted">Meals planned</span><b id="bMeals"></b></div>
+          <div class="row" style="margin-top:0" title="Your grocery list total, rounded up to whole packs"><span class="muted">Planned so far</span><b class="money" id="bPlanned"></b></div>
+          <div class="progress" id="bBar"><span></span></div>
+          <p class="tiny" style="margin-top:10px" id="bLeft"></p>
+        </div>
+        <div class="card">
+          <div class="kv"><span class="muted">Store</span><b id="kStore"></b></div>
+          <div class="kv"><span class="muted">Meals</span><b id="kMeals"></b></div>
+          <div class="kv"><span class="muted">Eating</span><b id="kDiet"></b></div>
+          <div class="kv"><span class="muted">Points</span><b id="kPoints"></b></div>
+        </div>
+        <div class="card" id="closeCard">
+          <h4>Done shopping?</h4>
+          <p class="small muted" style="margin:6px 0 14px">Enter what you actually spent to close the week and earn points.</p>
+          <button class="btn btn-primary btn-block" id="closeWeek">Close this week</button>
+        </div>
+      </aside>
+      <div>
+        <div class="row" style="display:flex;justify-content:space-between;margin-bottom:10px">
+          <span class="eyebrow">This week's meals</span><span class="small muted" id="mealCount"></span>
+        </div>
+        <div id="meals"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= GROCERY LIST ================= -->
+  <section class="view" id="view-list">
+    <div class="page-head">
+      <div><h1>Grocery list</h1><p id="listMeta"></p></div>
+      <div class="actions" style="display:flex;gap:8px;align-items:center">
+        <select class="select" id="listStore" style="width:auto;height:40px"></select>
+        <button class="btn btn-ghost" onclick="print()">Print</button>
+      </div>
+    </div>
+    <div class="dash-grid">
+      <aside style="display:grid;gap:14px">
+        <div class="card">
+          <div class="tiny" style="font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em">List total</div>
+          <div class="stat-big money" id="lTotal"></div>
+          <div class="kv"><span class="muted">Budget</span><b class="money" id="lBudget"></b></div>
+          <div class="kv"><span class="muted">Picked up</span><b id="lDone"></b></div>
+          <div class="progress" style="margin-top:8px"><span id="lBar"></span></div>
+        </div>
+        <p class="small muted">Prices are estimates for your chosen store. Items marked "At home" come from your kitchen and cost nothing.</p>
+      </aside>
+      <div id="groups"></div>
+    </div>
+  </section>
+
+  <!-- ================= REWARDS ================= -->
+  <section class="view" id="view-rewards">
+    <div class="page-head"><div><h1>Rewards</h1><p>Small wins add up.</p></div></div>
+    <div class="dash-grid">
+      <aside style="display:grid;gap:14px">
+        <div class="points-card" style="border:1px solid var(--line)">
+          <div class="top">
+            <div><div class="tiny" style="font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em">Your savings streak</div>
+              <div class="pts" id="rPoints"></div></div>
+            <span class="pill" id="rLevel"></span>
+          </div>
+          <div class="progress"><span id="rBar"></span></div>
+          <p class="small" style="margin-top:12px" id="rNext"></p>
+        </div>
+        <div class="card">
+          <h4 style="margin-bottom:10px">How to earn</h4>
+          <div class="kv"><span>First plan created</span><b>+20</b></div>
+          <div class="kv"><span>Week on budget</span><b>+50</b></div>
+          <div class="kv"><span>Saved 10% or more</span><b>+25</b></div>
+          <div class="kv"><span>Two on-budget weeks in a row</span><b>+20</b></div>
+        </div>
+      </aside>
+      <div style="display:grid;gap:18px">
+        <div><div class="eyebrow" style="margin-bottom:10px">Coupons</div><div style="display:grid;gap:10px" id="coupons"></div></div>
+        <div><div class="eyebrow" style="margin-bottom:10px">History</div><div class="card" id="log"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SETTINGS ================= -->
+  <section class="view" id="view-settings">
+    <div class="page-head"><div><h1>Settings</h1><p>Changes apply to your next plan.</p></div></div>
+    <div style="display:grid;gap:16px;max-width:720px">
+      <div class="card">
+        <h3 style="margin-bottom:16px">Budget &amp; household</h3>
+        <div class="field"><label>Budget period</label><div><div class="seg" id="sPeriod"><button type="button" data-v="weekly">Weekly</button><button type="button" data-v="monthly">Monthly</button></div></div></div>
+        <div class="field"><label for="sAmount">Amount (BHD)</label><input class="input" id="sAmount" type="number" min="5" step="0.5"></div>
+        <div class="field-row"><div><b>Adults</b></div><div class="stepper" data-key="adults" data-min="1" data-max="10"><button type="button" data-d="-1">−</button><output></output><button type="button" data-d="1">+</button></div></div>
+        <div class="field-row"><div><b>Kids</b></div><div class="stepper" data-key="kids" data-min="0" data-max="10"><button type="button" data-d="-1">−</button><output></output><button type="button" data-d="1">+</button></div></div>
+        <div id="sMeals">
+          <div class="field" style="margin-top:14px"><label id="sMtLabel">Which meals should we plan?</label><div class="option-grid mt-grid" id="sMealTypes" role="group" aria-labelledby="sMtLabel"></div></div>
+          <div class="field-row" style="border-top:1px solid var(--line)"><div><b>Days per week</b></div><div class="stepper" data-key="days" data-min="1" data-max="7"><button type="button" data-d="-1" aria-label="Fewer days">−</button><output></output><button type="button" data-d="1" aria-label="More days">+</button></div></div>
+          <p class="mt-total" id="sMtTotal" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:16px">Food</h3>
+        <div class="field"><label>How do you eat?</label><div class="option-grid" id="sDiet">
+          <button type="button" class="option" data-v="anything"><b>Anything</b><span>Meat, fish and veg</span></button>
+          <button type="button" class="option" data-v="pescatarian"><b>Pescatarian</b><span>Fish, no meat</span></button>
+          <button type="button" class="option" data-v="vegetarian"><b>Vegetarian</b><span>No meat or fish</span></button></div></div>
+        <div class="field"><label>Allergies</label><div class="chips" id="sAllergies"></div></div>
+        <div class="field"><label for="sDislikes">Skip these</label><input class="input" id="sDislikes" placeholder="comma separated"></div>
+        <div class="field"><label for="sStore">Store</label><select class="select" id="sStore"></select></div>
+        <div class="field"><label for="sPantrySearch">Already at home</label><div id="sPantry"></div></div>
+      </div>
+      <div class="form-error" id="sErr"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-primary" id="sSave">Save changes</button>
+        <button class="btn btn-ghost" id="sSaveRegen">Save and rebuild this week</button>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:12px">Account</h3>
+        <div class="kv"><span class="muted">Name</span><b id="aName"></b></div>
+        <div class="kv"><span class="muted">Email</span><b id="aEmail"></b></div>
+        <div style="display:flex;gap:8px;margin-top:14px">
+          <button class="btn btn-ghost" id="signOut2">Sign out</button>
+          <button class="btn btn-danger" id="delAcc">Delete account</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Modal -->
+<div class="modal-bg" id="modal"><div class="modal" id="modalBody"></div></div>
+
+<script src="js/data.js"></script>
+<script src="js/planner.js"></script>
+<script src="js/db.api.js"></script>
+<script src="js/athome.js"></script>
+<script src="js/mobile.js"></script>
+<script>
+(async () => {
+  const $ = id => document.getElementById(id);
+  let { user, profile } = await DB.guard();
+  const wk = Planner.weekId();
+  // plans and lists saved before meal types and the new food taxonomy still load
+  let plan = Planner.normalizePlan(await DB.plans.get(user.uid, wk));
+  let list = Planner.normalizeList(await DB.lists.get(user.uid, wk));
+
+  // New week with no plan yet: build one automatically
+  if (!plan) {
+    plan = Planner.generate(profile);
+    await DB.plans.save(user.uid, wk, plan);
+    list = await DB.lists.save(user.uid, wk, Planner.groceryList(plan, profile));
+  }
+  if (!list) list = await DB.lists.save(user.uid, wk, Planner.groceryList(plan, profile));
+
+  if (DB.isDemo) $('demoBanner').hidden = false;
+  const storeName = id => (STORES.find(s => s.id === id) || {}).name || id;
+  const recipe = id => RECIPES.find(r => r.id === id);
+
+  /* ---------- Header / tabs ---------- */
+  $('avatar').textContent = (user.name || user.email)[0].toUpperCase();
+  $('whoName').textContent = user.name; $('whoEmail').textContent = user.email;
+  $('avatar').onclick = e => { e.stopPropagation(); $('menu').classList.toggle('open'); };
+  document.addEventListener('click', () => {
+    $('menu').classList.remove('open');
+    document.querySelectorAll('.swap-menu.open').forEach(m => m.classList.remove('open'));
+  });
+  function go(view) {
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + view));
+    document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+    history.replaceState(null, '', '#' + view);
+    scrollTo(0, 0);
+    document.dispatchEvent(new CustomEvent('nb:view', { detail: view }));
+  }
+  document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => go(b.dataset.view));
+  document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
+  const signOut = async () => { await DB.auth.signOut(); location.href = 'index.html'; };
+  $('signOut').onclick = signOut; $('signOut2').onclick = signOut;
+
+  /* ---------- Modal ---------- */
+  function modal(html) { $('modalBody').innerHTML = html; $('modal').classList.add('open'); }
+  function closeModal() { $('modal').classList.remove('open'); }
+  $('modal').onclick = e => { if (e.target === $('modal')) closeModal(); };
+  addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+  /* ---------- Save helpers ---------- */
+  async function savePlan(p) {
+    plan = p;
+    await DB.plans.save(user.uid, wk, plan);
+    list = await DB.lists.save(user.uid, wk, Planner.groceryList(plan, profile, list));
+    renderAll();
+  }
+
+  /* ---------- THIS WEEK ---------- */
+  function weekRange() {
+    const d = new Date(); const day = d.getDay() || 7;
+    const mon = new Date(d); mon.setDate(d.getDate() - day + 1);
+    const sun = new Date(mon); sun.setDate(mon.getDate() + 6);
+    const f = x => x.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+    return f(mon) + ' to ' + f(sun);
+  }
+  function renderPlan() {
+    const budget = Planner.weeklyBudget(profile);
+    const total = list.total;
+    const h = profile.household;
+    $('hello').textContent = 'Hi ' + (user.name || '').split(' ')[0] + ', here is your week';
+    $('weekLabel').textContent = weekRange() + ' · ' + wk;
+    $('bAmount').textContent = Planner.fmt(budget);
+    $('bPeople').textContent = (h.adults + h.kids) + ((h.adults + h.kids) === 1 ? ' person' : ' people');
+    $('bMeals').textContent = plan.meals.length;
+    $('bPlanned').textContent = Planner.fmt(total);
+    const pct = Math.min(100, budget ? total / budget * 100 : 0);
+    $('bBar').classList.toggle('over', total > budget);
+    $('bBar').firstElementChild.style.width = pct + '%';
+    $('bLeft').innerHTML = total <= budget
+      ? `<span class="muted">${Planner.fmt(budget - total)} left to spend</span>`
+      : `<span style="color:#b25a1e;font-weight:600">${Planner.fmt(total - budget)} over budget. Try "Make it cheaper" on a meal.</span>`;
+    $('kStore').textContent = storeName(profile.store);
+    $('kMeals').textContent = Planner.describeMeals(Planner.mealTypesOf(profile), Planner.daysOf(profile)).split(' = ')[0];
+    $('kDiet').textContent = ({ anything: 'Anything', pescatarian: 'Pescatarian', vegetarian: 'Vegetarian' })[profile.preferences.diet];
+    $('kPoints').textContent = (profile.points || 0) + ' pts';
+    $('mealCount').textContent = plan.meals.length + (plan.meals.length === 1 ? ' meal planned' : ' meals planned');
+
+    if (!plan.meals.length) {
+      $('meals').innerHTML = `<div class="card empty"><h3>No meals match your settings</h3><p>Loosen your allergies or skipped items in Settings.</p></div>`;
+      return;
+    }
+    /* grouped by day; inside a day: breakfast, lunch, dinner */
+    const ORDER = Planner.MEAL_TYPE_ORDER;
+    const days = Planner.DAYS.filter(d => plan.meals.some(m => m.day === d));
+    const singleType = new Set(plan.meals.map(m => m.mealType)).size === 1;
+    const card = i => {
+      const m = plan.meals[i], r = Planner.mealInfo(m), t = m.mealType || 'dinner';
+      const meta = r.ready
+        ? `<span class="tag ready">Ready meal · At home</span><span>${m.packs} ${m.packs === 1 ? 'pack' : 'packs'}</span>`
+        : `<span>${r.minutes} min</span><span>${r.kcal} kcal</span><span>${m.servings} servings</span>${r.health >= 5 ? '<span class="tag">Healthy pick</span>' : ''}`;
+      return `<article class="meal-card">
+        <div class="thumb ${t === 'lunch' || (singleType && i % 2) ? 'g' : ''}">${r.emoji}</div>
+        <div style="cursor:pointer" data-open="${i}">
+          <div class="day mt-${t}">${Planner.typeLabel(t)}</div>
+          <div class="title">${esc(r.name)}</div>
+          <div class="meta">${meta}</div>
+        </div>
+        <div class="right">
+          <span class="cost money">${Planner.fmt(m.cost)}</span>
+          <div class="swap-wrap">
+            <button class="btn btn-ghost btn-sm" data-swap="${i}">Change meal</button>
+            <div class="swap-menu" id="swap-${i}">
+              <button data-mode="cheaper" data-i="${i}">💰 Make it cheaper</button>
+              <button data-mode="healthier" data-i="${i}">🥦 Make it healthier</button>
+              <button data-mode="faster" data-i="${i}">⏱️ Make it faster</button>
+              <button data-mode="new" data-i="${i}">🔄 Something new</button>
+            </div>
+          </div>
+        </div>
+      </article>`;
+    };
+    $('meals').innerHTML = days.map(d => {
+      const idx = plan.meals.map((m, i) => i).filter(i => plan.meals[i].day === d)
+        .sort((a, b) => ORDER.indexOf(plan.meals[a].mealType) - ORDER.indexOf(plan.meals[b].mealType));
+      const cost = idx.reduce((c, i) => c + plan.meals[i].cost, 0);
+      return `<section class="wk-day" aria-label="${Planner.DAY_NAMES[Planner.DAYS.indexOf(d)]}"><div class="wk-day-h"><h4>${Planner.DAY_NAMES[Planner.DAYS.indexOf(d)]}</h4><span>${idx.length} ${idx.length === 1 ? 'meal' : 'meals'} · ${Planner.fmt(cost)}</span></div>
+        <div class="meal-list">${idx.map(card).join('')}</div></section>`;
+    }).join('');
+  }
+  $('meals').onclick = async e => {
+    const sw = e.target.closest('[data-swap]');
+    if (sw) {
+      e.stopPropagation();
+      const m = $('swap-' + sw.dataset.swap);
+      const wasOpen = m.classList.contains('open');
+      document.querySelectorAll('.swap-menu.open').forEach(x => x.classList.remove('open'));
+      if (!wasOpen) m.classList.add('open');
+      return;
+    }
+    const mode = e.target.closest('[data-mode]');
+    if (mode) {
+      e.stopPropagation();
+      const next = Planner.swap(plan, +mode.dataset.i, mode.dataset.mode, profile);
+      if (!next) { toast('No ' + ({ cheaper: 'cheaper', healthier: 'healthier', faster: 'faster', new: 'other' })[mode.dataset.mode] + ' option fits your settings.'); return; }
+      await savePlan(next);
+      toast('Meal updated. Your list is updated too.');
+      return;
+    }
+    const open = e.target.closest('[data-open]');
+    if (open) showRecipe(+open.dataset.open);
+  };
+  function showRecipe(i) {
+    const m = plan.meals[i], r = Planner.mealInfo(m), t = Planner.typeLabel(m.mealType);
+    if (r.ready) {
+      modal(`<div class="day eyebrow" style="color:var(--muted)">${m.day} · ${t} · ${m.servings} servings</div>
+        <h3 style="margin:6px 0 4px">${r.emoji} ${esc(r.name)}</h3>
+        <p class="small muted" style="margin-bottom:14px">Ready meal from your kitchen · about ${r.minutes} min</p>
+        <div class="kv"><span>Packs to use <span class="tag">At home</span></span><b>${m.packs}</b></div>
+        <div class="kv"><span>Cost this week</span><b>${Planner.fmt(0)}</b></div>
+        <p class="tiny muted" style="margin-top:12px">One pack serves ${r.serves}. Ready meals never go on your grocery list.</p>
+        <button class="btn btn-primary btn-block" style="margin-top:16px" id="mClose">Close</button>`);
+      $('mClose').onclick = closeModal;
+      return;
+    }
+    const rows = Object.entries(r.ing).map(([id, q]) => {
+      const ing = INGREDIENTS[id], qty = Math.round(q * m.servings * 10) / 10;
+      const home = profile.pantry.includes(id);
+      return `<div class="kv"><span>${esc(ing.name)}${home ? ' <span class="tag">At home</span>' : ''}</span><b>${qty} ${ing.unit === 'pc' ? '' : ing.unit}</b></div>`;
+    }).join('');
+    modal(`<div class="day eyebrow" style="color:var(--muted)">${m.day} · ${t} · ${m.servings} servings</div>
+      <h3 style="margin:6px 0 4px">${r.emoji} ${esc(r.name)}</h3>
+      <p class="small muted" style="margin-bottom:14px">${r.minutes} min · ${r.kcal} kcal per serving · about ${Planner.fmt(m.cost)}</p>
+      ${rows}
+      <p class="tiny muted" style="margin-top:12px">Full cooking steps come in a later version.</p>
+      <button class="btn btn-primary btn-block" style="margin-top:16px" id="mClose">Close</button>`);
+    $('mClose').onclick = closeModal;
+  }
+  $('regen').onclick = () => {
+    modal(`<h3>Build a new plan?</h3><p class="muted" style="margin-bottom:20px">This replaces all of this week's meals and your grocery list.</p>
+      <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn btn-ghost" id="mNo">Cancel</button><button class="btn btn-primary" id="mYes">Build new plan</button></div>`);
+    $('mNo').onclick = closeModal;
+    $('mYes').onclick = async () => { closeModal(); list = null; await savePlan(Planner.generate(profile)); toast('New plan ready.'); };
+  };
+
+  /* Close the week -> rewards */
+  async function renderClose() {
+    const w = await DB.rewards.week(user.uid, wk);
+    $('closeCard').innerHTML = w
+      ? `<h4>Week closed</h4><p class="small muted" style="margin-top:6px">You spent ${Planner.fmt(w.actualSpend)} of ${Planner.fmt(w.budget)}. ${w.onBudget ? 'Nice work, you stayed on budget.' : 'A little over this time. Next week is a fresh start.'}</p>`
+      : `<h4>Done shopping?</h4><p class="small muted" style="margin:6px 0 14px">Enter what you actually spent to close the week and earn points.</p><button class="btn btn-primary btn-block" id="closeWeek">Close this week</button>`;
+    if (!w) $('closeWeek').onclick = openClose;
+  }
+  function openClose() {
+    modal(`<h3>Close this week</h3><p class="muted" style="margin-bottom:16px">What did you spend on groceries this week?</p>
+      <div class="input-prefix"><span>BHD</span><input class="input money" id="spent" type="number" min="0" step="0.1" value="${list.total.toFixed(3)}"></div>
+      <div class="form-error" id="mErr" style="margin-top:8px"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px"><button class="btn btn-ghost" id="mNo">Cancel</button><button class="btn btn-primary" id="mYes">Close week</button></div>`);
+    $('mNo').onclick = closeModal;
+    $('mYes').onclick = async () => {
+      const v = parseFloat($('spent').value);
+      if (!(v >= 0)) { $('mErr').textContent = 'Enter an amount.'; return; }
+      try {
+        const res = await DB.rewards.closeWeek(user.uid, wk, Math.round(v * 1000) / 1000, Planner.weeklyBudget(profile));
+        profile = await DB.profile.get(user.uid);
+        closeModal(); renderAll();
+        toast(res.awarded ? `+${res.awarded} points earned!` : 'Week closed.');
+      } catch (err) { $('mErr').textContent = err.message; }
+    };
+  }
+
+  /* ---------- GROCERY LIST ---------- */
+  $('listStore').innerHTML = STORES.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('');
+  $('listStore').onchange = async () => {
+    profile = await DB.profile.save(user.uid, { store: $('listStore').value });
+    await savePlan(Planner.reprice(plan, profile));
+    toast('Prices updated for ' + storeName(profile.store) + '.');
+  };
+  function renderList() {
+    $('listStore').value = profile.store;
+    const budget = Planner.weeklyBudget(profile);
+    $('listMeta').textContent = list.items.length + ' items for ' + storeName(profile.store);
+    $('lTotal').textContent = Planner.fmt(list.total);
+    $('lBudget').textContent = Planner.fmt(budget);
+    const done = list.items.filter(i => i.checked).length;
+    $('lDone').textContent = done + ' of ' + list.items.length;
+    $('lBar').style.width = (list.items.length ? done / list.items.length * 100 : 0) + '%';
+    if (!list.items.length) { $('groups').innerHTML = '<div class="card empty"><h3>Your list is empty</h3><p>Build a plan to get a grocery list.</p></div>'; return; }
+    $('groups').innerHTML = CATEGORIES.map(cat => {
+      const items = list.items.filter(i => i.category === cat);
+      if (!items.length) return '';
+      return `<div class="group"><h4>${cat}</h4><div class="list">${items.map(it => `
+        <label class="list-item ${it.checked ? 'done' : ''}">
+          <input type="checkbox" data-id="${it.id}" ${it.checked ? 'checked' : ''}>
+          <span class="n">${esc(it.name)} ${it.inPantry ? '<span class="tag">At home</span>' : ''}<br><span class="q">${it.packLabel}</span></span>
+          <span class="p money">${it.inPantry ? '0.000' : it.cost.toFixed(3)}</span>
+        </label>`).join('')}</div></div>`;
+    }).join('');
+  }
+  $('groups').onchange = async e => {
+    const id = e.target.dataset.id; if (!id) return;
+    list.items = list.items.map(i => i.id === id ? { ...i, checked: e.target.checked } : i);
+    await DB.lists.save(user.uid, wk, list);
+    renderList();
+    document.dispatchEvent(new Event('nb:render'));
+  };
+
+  /* ---------- REWARDS ---------- */
+  async function renderRewards() {
+    const pts = profile.points || 0, lvl = Planner.level(pts);
+    $('rPoints').textContent = pts + ' points';
+    $('rLevel').textContent = 'Level ' + lvl;
+    $('rBar').style.width = Planner.levelProgress(pts) * 100 + '%';
+    $('rNext').textContent = (LEVEL_SIZE - pts % LEVEL_SIZE) + ' points to Level ' + (lvl + 1) + '.';
+    $('coupons').innerHTML = COUPONS.map(c => `<div class="coupon ${lvl >= c.level ? '' : 'locked'}">
+      <div class="badge">L${c.level}</div><div style="flex:1"><b style="color:var(--ink)">${esc(c.title)}</b><div class="small muted">${lvl >= c.level ? esc(c.note) : 'Unlocks at Level ' + c.level}</div></div>
+      ${lvl >= c.level ? '<span class="tag">Unlocked</span>' : '🔒'}</div>`).join('');
+    const log = await DB.rewards.log(user.uid);
+    $('log').innerHTML = log.length
+      ? log.map(l => `<div class="log-item"><span>${esc(l.reason)}<br><span class="tiny muted">${new Date(l.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</span></span><b>+${l.amount}</b></div>`).join('')
+      : '<p class="small muted">No points yet. Close your first week to start earning.</p>';
+  }
+
+  /* ---------- SETTINGS ---------- */
+  let draft;
+  function renderSettings() {
+    draft = JSON.parse(JSON.stringify(profile));
+    $('aName').textContent = user.name; $('aEmail').textContent = user.email;
+    const seg = () => document.querySelectorAll('#sPeriod button').forEach(b => b.classList.toggle('active', b.dataset.v === draft.budget.period));
+    document.querySelectorAll('#sPeriod button').forEach(b => b.onclick = () => { draft.budget.period = b.dataset.v; seg(); });
+    seg();
+    $('sAmount').value = draft.budget.amount;
+    const vals = { adults: draft.household.adults, kids: draft.household.kids, days: Planner.daysOf(draft) };
+    draft.mealTypes = Planner.mealTypesOf(draft); draft.days = vals.days; delete draft.dinners;
+    const mealsHint = () => {
+      document.querySelectorAll('#sMealTypes .option').forEach(o => { const on = draft.mealTypes.includes(o.dataset.v); o.classList.toggle('on', on); o.setAttribute('aria-pressed', on); });
+      $('sMtTotal').className = 'mt-total' + (draft.mealTypes.length ? '' : ' none');
+      $('sMtTotal').textContent = draft.mealTypes.length ? Planner.describeMeals(draft.mealTypes, draft.days) : 'No meals selected yet';
+    };
+    $('sMealTypes').innerHTML = MEAL_TYPES.map(t => `<button type="button" class="option" data-v="${t.id}"><b>${t.label}</b><span>${t.hint}</span></button>`).join('');
+    $('sMealTypes').onclick = e => {
+      const o = e.target.closest('.option'); if (!o) return;
+      const v = o.dataset.v, cur = draft.mealTypes;
+      draft.mealTypes = cur.includes(v) ? cur.filter(t => t !== v) : Planner.MEAL_TYPE_ORDER.filter(t => t === v || cur.includes(t));
+      $('sErr').textContent = draft.mealTypes.length ? '' : 'Pick at least one meal to plan.';
+      mealsHint();
+    };
+    document.querySelectorAll('#view-settings .stepper').forEach(s => {
+      const k = s.dataset.key, out = s.querySelector('output');
+      out.textContent = vals[k];
+      s.querySelectorAll('button').forEach(b => b.onclick = () => {
+        vals[k] = Math.min(+s.dataset.max, Math.max(+s.dataset.min, vals[k] + +b.dataset.d));
+        out.textContent = vals[k];
+        draft.household = { adults: vals.adults, kids: vals.kids }; draft.days = vals.days;
+        mealsHint();
+      });
+    });
+    mealsHint();
+    const diet = () => document.querySelectorAll('#sDiet .option').forEach(o => o.classList.toggle('on', o.dataset.v === draft.preferences.diet));
+    document.querySelectorAll('#sDiet .option').forEach(o => o.onclick = () => { draft.preferences.diet = o.dataset.v; diet(); });
+    diet();
+    $('sAllergies').innerHTML = ALLERGENS.map(a => `<button type="button" class="chip ${draft.preferences.allergies.includes(a.id) ? 'on' : ''}" data-v="${a.id}">${a.label}</button>`).join('');
+    $('sAllergies').onclick = e => { const c = e.target.closest('.chip'); if (!c) return; c.classList.toggle('on'); draft.preferences.allergies = [...$('sAllergies').querySelectorAll('.on')].map(x => x.dataset.v); };
+    $('sDislikes').value = (draft.preferences.dislikes || []).join(', ');
+    $('sStore').innerHTML = STORES.map(s => `<option value="${s.id}" ${s.id === draft.store ? 'selected' : ''}>${esc(s.name)}</option>`).join('');
+    AtHome.mount($('sPantry'), draft.pantry, ids => { draft.pantry = ids; }, { inputId: 'sPantrySearch' });
+    $('sErr').textContent = '';
+  }
+  async function saveSettings(rebuild) {
+    const a = parseFloat($('sAmount').value);
+    if (!(a >= 5)) { $('sErr').textContent = 'Budget must be at least 5 BHD.'; return; }
+    draft.budget.amount = Math.round(a * 1000) / 1000;
+    draft.preferences.dislikes = $('sDislikes').value.split(',').map(s => s.trim()).filter(Boolean);
+    draft.store = $('sStore').value;
+    const problem = Planner.checkProfile(draft);   // at least one meal type, and 2 recipes for each one
+    if (problem) { $('sErr').textContent = problem; return; }
+    $('sErr').textContent = '';
+    profile = await DB.profile.save(user.uid, draft);
+    if (rebuild) { list = null; await savePlan(Planner.generate(profile)); toast('Saved. Your week has been rebuilt.'); go('plan'); }
+    else {
+      const fixed = Planner.dropMissingReady(plan, profile);   // a ready meal no longer at home is replaced
+      if (fixed !== plan) await savePlan(fixed);
+      else { list = await DB.lists.save(user.uid, wk, Planner.groceryList(plan, profile, list)); renderAll(); }
+      toast('Settings saved.');
+    }
+  }
+  $('sSave').onclick = () => saveSettings(false);
+  $('sSaveRegen').onclick = () => saveSettings(true);
+  $('delAcc').onclick = () => {
+    modal(`<h3>Delete your account?</h3><p class="muted" style="margin-bottom:20px">Your plans, lists and points will be permanently deleted. This can't be undone.</p>
+      <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn btn-ghost" id="mNo">Cancel</button><button class="btn btn-danger" id="mYes">Delete account</button></div>`);
+    $('mNo').onclick = closeModal;
+    $('mYes').onclick = async () => { await DB.auth.deleteAccount(user.uid); location.href = 'index.html'; };
+  };
+
+  function renderAll() { renderPlan(); renderList(); renderRewards(); renderSettings(); renderClose(); document.dispatchEvent(new Event('nb:render')); }
+  renderAll();
+  const start = location.hash.slice(1);
+  if (['plan', 'list', 'rewards', 'settings'].includes(start)) go(start);
+
+  // Read-only view of this page's state for the phone layout (js/mobile.js)
+  window.NBApp = {
+    get user() { return user; }, get profile() { return profile; }, get plan() { return plan; }, get list() { return list; },
+    wk, savePlan, go, renderSettings, saveSettings, openClose
+  };
+  document.dispatchEvent(new Event('nb:ready'));
+})();
+</script>
+</body>
+</html>

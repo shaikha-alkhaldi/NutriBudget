@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NutriBudget · Eat better. Spend smarter.</title>
+
+<meta name="description" content="A weekly meal plan that fits your budget, your preferences, and the supermarkets you already shop at.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="NutriBudget · Eat better. Spend smarter.">
+<meta property="og:description" content="A weekly meal plan that fits your budget, your preferences, and the supermarkets you already shop at.">
+<meta property="og:site_name" content="NutriBudget">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="NutriBudget · Eat better. Spend smarter.">
+<meta name="twitter:description" content="A weekly meal plan that fits your budget, your preferences, and the supermarkets you already shop at.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b3a23'/%3E%3Cpath d='M46 14C25 14 14 26 14 40c0 3 .6 5.600 1.600 8C20 49 24 49 28 49c14 0 18-14 18-35z' fill='%238cc63f'/%3E%3Cpath d='M17 47C24 36 32 29 41 22' stroke='%230b3a23' stroke-width='3' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#0b3a23">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="NutriBudget">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/mobile.css">
+</head>
+<body>
+
+<header class="site-header" id="top">
+  <div class="container bar">
+    <a href="index.html" class="logo"><b>NutriBudget</b><span>Eat Better. Spend Smarter.</span></a>
+    <nav class="nav">
+      <a href="#how">How it works</a>
+      <a href="#planner">Meal planner</a>
+      <a href="#rewards">Rewards</a>
+    </nav>
+    <div style="display:flex;gap:8px;align-items:center">
+      <a href="auth.html" class="btn btn-text" data-auth="out">Log in</a>
+      <a href="auth.html?mode=signup" class="btn btn-primary" data-cta>Build my plan</a>
+    </div>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container grid">
+    <div>
+      <span class="pill">Smarter meals start here</span>
+      <h1>Eat better.<br>Spend smarter.</h1>
+      <p class="lead">A weekly meal plan that fits your budget, your preferences, and the supermarkets you already shop at.</p>
+      <div class="actions">
+        <a href="auth.html?mode=signup" class="btn btn-primary" data-cta>Create my free plan</a>
+        <a href="#how" class="btn btn-ghost">See how it works
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3 9l6-6M4 3h5v5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </a>
+      </div>
+      <p class="note">
+        <svg class="check" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2.5 7.5l3 3 6-7" stroke="#0b3a23" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Works on any phone or laptop. No downloads.
+      </p>
+    </div>
+
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 440 360" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+        <rect width="440" height="360" fill="#f7efda"/>
+        <!-- notepad -->
+        <g transform="translate(318 70) rotate(8)">
+          <rect width="110" height="150" rx="10" fill="#fff"/>
+          <rect x="34" y="-8" width="40" height="16" rx="4" fill="#e3b23c"/>
+          <path d="M18 40l6 6 10-12" stroke="#0b3a23" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <rect x="44" y="38" width="48" height="5" rx="2.5" fill="#e4e2d6"/>
+          <rect x="18" y="64" width="74" height="5" rx="2.5" fill="#e4e2d6"/>
+          <rect x="18" y="84" width="62" height="5" rx="2.5" fill="#e4e2d6"/>
+          <rect x="18" y="104" width="70" height="5" rx="2.5" fill="#e4e2d6"/>
+        </g>
+        <!-- plate -->
+        <circle cx="210" cy="185" r="140" fill="#ffffff"/>
+        <circle cx="210" cy="185" r="140" fill="none" stroke="#efe9d8" stroke-width="2"/>
+        <circle cx="210" cy="185" r="112" fill="#f3efe4"/>
+        <!-- bowl -->
+        <circle cx="210" cy="185" r="100" fill="#0e4a2b"/>
+        <circle cx="210" cy="185" r="92" fill="#165c36"/>
+        <!-- grains -->
+        <g fill="#e7d3a3">
+          <circle cx="180" cy="200" r="6"/><circle cx="196" cy="214" r="6"/><circle cx="214" cy="205" r="6"/>
+          <circle cx="230" cy="220" r="6"/><circle cx="168" cy="220" r="5"/><circle cx="246" cy="198" r="6"/>
+          <circle cx="205" cy="228" r="5"/><circle cx="188" cy="186" r="5"/><circle cx="224" cy="188" r="5"/>
+          <circle cx="258" cy="216" r="5"/><circle cx="176" cy="238" r="5"/><circle cx="240" cy="238" r="5"/>
+        </g>
+        <!-- leaves -->
+        <g fill="#5fae3e">
+          <path d="M140 150c20-30 60-28 66-6-18 22-50 26-66 6z"/>
+          <path d="M150 230c-6-28 20-46 42-34 2 26-20 42-42 34z"/>
+          <path d="M240 130c26-14 54 2 50 24-24 10-48 0-50-24z" fill="#76c04b"/>
+        </g>
+        <!-- cucumbers -->
+        <g>
+          <circle cx="236" cy="160" r="20" fill="#9fd36a"/><circle cx="236" cy="160" r="14" fill="#dff0c4"/>
+          <circle cx="236" cy="160" r="3" fill="#9fd36a"/>
+          <circle cx="250" cy="240" r="19" fill="#9fd36a"/><circle cx="250" cy="240" r="13" fill="#dff0c4"/>
+          <circle cx="250" cy="240" r="3" fill="#9fd36a"/>
+        </g>
+        <!-- tomatoes -->
+        <g fill="#e0533d">
+          <circle cx="180" cy="168" r="15"/><circle cx="276" cy="180" r="15"/><circle cx="212" cy="258" r="13"/>
+        </g>
+        <g fill="#f08a74"><circle cx="176" cy="164" r="4"/><circle cx="272" cy="176" r="4"/><circle cx="209" cy="254" r="3"/></g>
+        <path d="M214 176c6 8 6 20-2 30" stroke="#2f7a3f" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <!-- herb sprig -->
+        <g fill="#3d8a3a">
+          <path d="M80 330c20-40 40-70 70-90" stroke="#3d8a3a" stroke-width="3" fill="none"/>
+          <ellipse cx="96" cy="300" rx="12" ry="6" transform="rotate(-40 96 300)"/>
+          <ellipse cx="112" cy="276" rx="12" ry="6" transform="rotate(-40 112 276)"/>
+          <ellipse cx="128" cy="258" rx="12" ry="6" transform="rotate(-40 128 258)"/>
+          <ellipse cx="82" cy="290" rx="12" ry="6" transform="rotate(30 82 290)"/>
+          <ellipse cx="104" cy="262" rx="12" ry="6" transform="rotate(30 104 262)"/>
+        </g>
+        <!-- floating leaves -->
+        <path d="M110 80c12-16 32-12 32 4-12 12-26 10-32-4z" fill="#5fae3e"/>
+        <path d="M320 40c4-16 22-20 28-8-6 14-20 18-28 8z" fill="#3d8a3a"/>
+        <circle cx="140" cy="56" r="8" fill="#e7d3a3"/>
+        <!-- lemon -->
+        <g transform="translate(360 290)">
+          <ellipse cx="0" cy="0" rx="52" ry="38" fill="#f4c542"/>
+          <ellipse cx="0" cy="0" rx="42" ry="29" fill="#fbe58c"/>
+          <g stroke="#f4c542" stroke-width="3">
+            <path d="M0 0L0 -28"/><path d="M0 0L30 -14"/><path d="M0 0L36 8"/><path d="M0 0L16 26"/>
+            <path d="M0 0L-16 26"/><path d="M0 0L-36 8"/><path d="M0 0L-30 -14"/>
+          </g>
+        </g>
+        <!-- coin -->
+        <circle cx="400" cy="210" r="18" fill="#e3b23c"/><circle cx="400" cy="210" r="12" fill="#f0cb63"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- STORES -->
+<section class="stores">
+  <div class="container">
+    <p>Built around the places you shop</p>
+    <div class="store-row">
+      <div>Carrefour</div><div>Lulu</div><div>Al Osra</div><div>Nesto</div><div>Your nearest grocery</div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="section" id="how">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">The simple way to plan</div>
+      <h2>A better week starts with a budget.</h2>
+      <p>Tell us what matters. NutriBudget takes care of the planning.</p>
+    </div>
+    <div class="steps">
+      <div class="card"><span class="num-chip">01</span><h3>Set your budget</h3><p>Choose a weekly or monthly amount and how many people you're feeding.</p></div>
+      <div class="card"><span class="num-chip">02</span><h3>Make it yours</h3><p>Add food preferences, allergies, favorite shops, and what's already in your kitchen.</p></div>
+      <div class="card"><span class="num-chip">03</span><h3>Plan, shop &amp; save</h3><p>Get a flexible meal plan and a grocery list made for your supermarket.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- PLAN AT A GLANCE -->
+<section class="section dark on-dark" id="planner">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">Your plan, at a glance</div>
+      <h2>A weekly plan that feels doable.</h2>
+      <p>Flexible meals. Clear costs. One calmer trip to the store.</p>
+    </div>
+    <div class="split">
+      <div>
+        <h3>Know what's for dinner, and what it costs.</h3>
+        <p style="color:#cfe0d4">Your grocery list follows your chosen store, while the budget tracker keeps every meal in view. Swap a recipe any time without starting over.</p>
+        <ul class="ticks">
+          <li><svg class="check" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2.5 7.5l3 3 6-7" stroke="#8cc63f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Weekly or monthly budget tracking</li>
+          <li><svg class="check" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2.5 7.5l3 3 6-7" stroke="#8cc63f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Meals matched to your household</li>
+          <li><svg class="check" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2.5 7.5l3 3 6-7" stroke="#8cc63f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>One tap to change any meal</li>
+        </ul>
+      </div>
+      <div class="budget-card">
+        <div class="top">
+          <div><div class="tiny" style="font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em">Weekly budget</div>
+            <div class="amount money">45.000 BHD</div></div>
+          <span class="pill" style="text-transform:none;letter-spacing:0;font-size:12px">3 people</span>
+        </div>
+        <div class="row"><span class="muted">Planned so far</span><b class="money">32.600 BHD</b></div>
+        <div class="progress"><span style="width:72%"></span></div>
+        <p class="tiny muted" style="margin:10px 0 12px">12.400 BHD left to spend</p>
+        <div class="row" style="margin:0 0 4px"><span class="tiny" style="font-weight:700;text-transform:uppercase;letter-spacing:.05em">This week's meals</span><span class="tiny muted">5 dinners</span></div>
+        <div class="meal-row"><span class="thumb"></span><span class="name"><small>Mon</small>Lemon herb chicken</span><span class="price money">4.800 BHD</span></div>
+        <div class="meal-row"><span class="thumb g"></span><span class="name"><small>Tue</small>Chickpea garden bowls</span><span class="price money">3.200 BHD</span></div>
+        <div class="meal-row"><span class="thumb"></span><span class="name"><small>Wed</small>Tomato lentil pasta</span><span class="price money">2.600 BHD</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="section" style="background:var(--off)">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">Made for real life</div>
+      <h2>A little more flexible. A lot less waste.</h2>
+      <p>Your plan adapts when your week does.</p>
+    </div>
+    <div class="features">
+      <div class="card-soft"><span class="icon-chip"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg></span>
+        <h4>Change my meal</h4><p>Make a recipe cheaper, healthier, or faster, or swap it for something new.</p></div>
+      <div class="card-soft"><span class="icon-chip"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg></span>
+        <h4>Shop with a ready list</h4><p>Ingredients grouped into a clear grocery list for Carrefour, Lulu, Al Osra, Nesto, or a nearby shop.</p></div>
+      <div class="card-soft"><span class="icon-chip"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9H4z"/></svg></span>
+        <h4>Use what's already at home</h4><p>Start with ingredients in your kitchen and build meals around what you have.</p></div>
+      <div class="card-soft"><span class="icon-chip"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></span>
+        <h4>Fit your household</h4><p>Set preferences, allergies, and servings so your plan feels personal from day one.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- REWARDS -->
+<section class="rewards-band" id="rewards">
+  <div class="container split">
+    <div>
+      <span class="pill pill-white">Good choices, rewarded</span>
+      <h2 style="font-size:28px;margin:16px 0 12px">Small wins add up.</h2>
+      <p style="font-size:14px">Earn points for staying on budget and making ingredients go further. Unlock levels and coupons as you build better habits, one week at a time.</p>
+    </div>
+    <div class="points-card">
+      <div class="top">
+        <div><div class="tiny" style="font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em">Your savings streak</div>
+          <div class="pts">420 points</div></div>
+        <span class="pill">Level 2</span>
+      </div>
+      <div class="progress" style="width:25%;background:transparent"><span style="width:100%"></span></div>
+      <p class="small" style="margin-top:12px">One more on-budget week unlocks your next reward.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="dark on-dark cta">
+  <div class="container">
+    <div class="eyebrow">Your next grocery trip, simplified</div>
+    <h2>Make room for good food.</h2>
+    <p>Start with your budget. We'll help with the rest.</p>
+    <a href="auth.html?mode=signup" class="btn btn-light" data-cta>Start my weekly plan</a>
+    <p class="tiny">Free to try · Works in your browser</p>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="row1">
+      <div class="logo"><b>NutriBudget</b><span>Eat Better. Spend Smarter.</span></div>
+      <nav><a href="#how">How it works</a><a href="#planner">Meal planner</a><a href="#rewards">Rewards</a><a href="about.html">How it works (technical)</a><a href="phone.html">Share with class</a></nav>
+    </div>
+    <div class="row2"><span>© <span id="yr">2026</span> NutriBudget. Eat well, spend mindfully.</span><span>A smarter way to plan your week.</span></div>
+  </div>
+</footer>
+
+<script src="js/db.api.js"></script>
+<script>
+  document.getElementById('yr').textContent = new Date().getFullYear();
+  const header = document.querySelector('.site-header');
+  addEventListener('scroll', () => header.classList.toggle('scrolled', scrollY > 8), { passive: true });
+
+  // Signed-in visitors go straight to the app
+  DB.auth.current().then(u => {
+    if (!u) return;
+    document.querySelectorAll('[data-cta]').forEach(a => { a.href = 'app.html'; });
+    document.querySelectorAll('[data-cta]')[0].textContent = 'Open my plan';
+    const login = document.querySelector('[data-auth="out"]');
+    if (login) login.remove();
+  });
+</script>
+</body>
+</html>

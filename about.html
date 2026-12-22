@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How it works (technical) · NutriBudget</title>
+<meta name="description" content="How NutriBudget works under the hood: a vanilla front end, a zero-dependency Node server and a SQLite database.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b3a23'/%3E%3Cpath d='M46 14C25 14 14 26 14 40c0 3 .6 5.600 1.600 8C20 49 24 49 28 49c14 0 18-14 18-35z' fill='%238cc63f'/%3E%3Cpath d='M17 47C24 36 32 29 41 22' stroke='%230b3a23' stroke-width='3' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#0b3a23">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="NutriBudget">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/mobile.css">
+<style>
+  .about-wrap { max-width: 860px; margin: 0 auto; }
+  .about-wrap .section-head { text-align: left; margin-bottom: 24px; }
+  .about-wrap .section-head p { max-width: 640px; }
+  .about-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .about-grid .card h3 { margin: 0 0 8px; font-size: 16px; }
+  .about-grid .card p { font-size: 13px; color: var(--muted); }
+  .diagram { max-width: 520px; margin: 0 auto; }
+  .diagram svg { width: 100%; height: auto; display: block; }
+  .diagram text { font-family: var(--font); fill: var(--ink); }
+  .tbl { display: grid; gap: 10px; }
+  .tbl .card-soft code { font-size: 12px; background: #fff; padding: 2px 6px; border-radius: 6px; }
+  .tbl .card-soft p { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .rules { margin: 0; padding-left: 20px; display: grid; gap: 10px; font-size: 14px; color: #3d4a42; }
+  .rules b { color: var(--ink); }
+  .about-note { font-size: 13px; color: var(--muted); margin-top: 16px; }
+  @media (max-width: 760px) { .about-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<header class="site-header" id="top">
+  <div class="container bar">
+    <a href="index.html" class="logo"><b>NutriBudget</b><span>Eat Better. Spend Smarter.</span></a>
+    <div style="display:flex;gap:8px;align-items:center">
+      <a href="index.html" class="btn btn-text">Home</a>
+      <a href="auth.html" class="btn btn-primary" data-cta>Open the app</a>
+    </div>
+  </div>
+</header>
+
+<main class="about-wrap container">
+
+  <section class="section" style="padding-bottom:24px">
+    <span class="pill">How it works (technical)</span>
+    <h1 style="margin:16px 0 14px">A budget meal planner, built simply.</h1>
+    <p class="lead">NutriBudget turns a household budget into a weekly meal plan (breakfast, lunch, dinner or any mix) and a priced grocery list. This page explains how the MVP is built.</p>
+  </section>
+
+  <section class="section" style="padding-top:24px;padding-bottom:24px">
+    <div class="section-head"><div class="eyebrow">The problem</div><h2>Food prices go up. Planning is hard.</h2></div>
+    <div class="about-grid">
+      <div class="card"><h3>Budgets are tight</h3><p>Families in Bahrain want to eat well without overspending, but nobody has time to price every recipe at every supermarket.</p></div>
+      <div class="card"><h3>Needs differ</h3><p>Allergies, diets, dislikes, family size and what is already in the pantry change what a good week looks like.</p></div>
+      <div class="card"><h3>Plans do not stick</h3><p>Generic meal plans ignore money, so people drop them. There is no reward for staying on budget.</p></div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:24px;padding-bottom:24px">
+    <div class="section-head"><div class="eyebrow">The solution</div><h2>A plan that fits the budget.</h2>
+      <p>NutriBudget builds the week for you, prices the shopping list for your supermarket, lets you swap any meal, and rewards on-budget weeks with points, levels and coupons.</p></div>
+    <div class="steps">
+      <div class="card"><span class="num-chip">01</span><h3>Plan</h3><p>Pick a budget, household, which meals to plan and on how many days, diet, allergies, store and what is at home. The planner tests many combinations and keeps the healthiest one that fits.</p></div>
+      <div class="card"><span class="num-chip">02</span><h3>Shop</h3><p>Ingredients are added up across meals and rounded to whole packs, priced for the chosen store. Food already at home costs nothing.</p></div>
+      <div class="card"><span class="num-chip">03</span><h3>Earn</h3><p>At the end of the week you enter what you spent. Stay on budget and the server awards points.</p></div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:24px;padding-bottom:24px">
+    <div class="section-head"><div class="eyebrow">Tech stack</div><h2>Three small pieces, no frameworks.</h2></div>
+    <div class="about-grid">
+      <div class="card"><h3>Front end</h3><p>Plain HTML, CSS and JavaScript. No framework, no bundler, no build step. The planner is one pure JavaScript file.</p></div>
+      <div class="card"><h3>Node server</h3><p>One file using only built-in modules: <code>node:http</code>, <code>node:crypto</code>, <code>node:fs</code>. Zero npm dependencies, so there is nothing to install.</p></div>
+      <div class="card"><h3>SQLite</h3><p>Built into Node as <code>node:sqlite</code>. All data lives in one file on the laptop, so the app works with no internet.</p></div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:24px;padding-bottom:24px">
+    <div class="section-head"><div class="eyebrow">Architecture</div><h2>One seam between the pages and the data.</h2>
+      <p>Every page talks to storage only through <code>window.DB</code>. The adapter turns each call into a request to the server.</p></div>
+    <div class="diagram card" style="padding:18px">
+      <svg viewBox="0 0 480 600" role="img" aria-labelledby="dt dd">
+        <title id="dt">Architecture diagram</title>
+        <desc id="dd">The browser pages and planner call the DB adapter, which sends JSON requests with a session cookie to the Node server, which reads and writes the SQLite database.</desc>
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1d5c3b"/></marker>
+        </defs>
+        <rect x="6" y="6" width="468" height="272" rx="16" fill="#f6f5ef" stroke="#e6e5dc"/>
+        <text x="24" y="32" font-size="13" font-weight="700" fill="#6b746e" style="fill:#6b746e;letter-spacing:.06em">BROWSER</text>
+        <rect x="24" y="48" width="210" height="84" rx="12" fill="#fff" stroke="#e6e5dc"/>
+        <text x="129" y="76" font-size="16" font-weight="700" text-anchor="middle">Pages</text>
+        <text x="129" y="98" font-size="13" text-anchor="middle" style="fill:#6b746e">index, auth, onboarding,</text>
+        <text x="129" y="116" font-size="13" text-anchor="middle" style="fill:#6b746e">app (HTML + CSS + JS)</text>
+        <rect x="246" y="48" width="210" height="84" rx="12" fill="#fff" stroke="#e6e5dc"/>
+        <text x="351" y="76" font-size="16" font-weight="700" text-anchor="middle">Planner</text>
+        <text x="351" y="98" font-size="13" text-anchor="middle" style="fill:#6b746e">planner.js + data.js</text>
+        <text x="351" y="116" font-size="13" text-anchor="middle" style="fill:#6b746e">pure logic, no storage</text>
+        <line x1="234" y1="90" x2="246" y2="90" stroke="#1d5c3b" stroke-width="2" marker-end="url(#ah)" marker-start="url(#ah)"/>
+        <line x1="129" y1="132" x2="129" y2="166" stroke="#1d5c3b" stroke-width="2" marker-end="url(#ah)"/>
+        <rect x="24" y="168" width="432" height="86" rx="12" fill="#0b3a23"/>
+        <text x="240" y="199" font-size="16" font-weight="700" text-anchor="middle" style="fill:#fff">DB adapter (js/db.api.js)</text>
+        <text x="240" y="221" font-size="13" text-anchor="middle" style="fill:#cfe0d4">window.DB: auth, profile, plans, lists, rewards</text>
+        <text x="240" y="239" font-size="13" text-anchor="middle" style="fill:#cfe0d4">same API as the localStorage demo adapter</text>
+        <line x1="240" y1="278" x2="240" y2="326" stroke="#1d5c3b" stroke-width="2" marker-end="url(#ah)" marker-start="url(#ah)"/>
+        <text x="256" y="306" font-size="13" style="fill:#3d4a42">fetch + JSON, session cookie</text>
+        <rect x="24" y="330" width="432" height="116" rx="14" fill="#e3edd3" stroke="#c9dcae"/>
+        <text x="240" y="362" font-size="16" font-weight="700" text-anchor="middle">Node server (server.js)</text>
+        <text x="240" y="386" font-size="13" text-anchor="middle" style="fill:#3d4a42">serves the pages and the /api routes</text>
+        <text x="240" y="406" font-size="13" text-anchor="middle" style="fill:#3d4a42">scrypt passwords, sessions, rate limit</text>
+        <text x="240" y="426" font-size="13" text-anchor="middle" style="fill:#3d4a42">budget and points computed here</text>
+        <line x1="240" y1="446" x2="240" y2="486" stroke="#1d5c3b" stroke-width="2" marker-end="url(#ah)" marker-start="url(#ah)"/>
+        <text x="256" y="472" font-size="13" style="fill:#3d4a42">prepared SQL</text>
+        <rect x="24" y="490" width="432" height="92" rx="14" fill="#fff" stroke="#1d5c3b" stroke-width="2"/>
+        <text x="240" y="522" font-size="16" font-weight="700" text-anchor="middle">SQLite (data/nutribudget.db)</text>
+        <text x="240" y="546" font-size="13" text-anchor="middle" style="fill:#6b746e">users, sessions, profiles, plans,</text>
+        <text x="240" y="565" font-size="13" text-anchor="middle" style="fill:#6b746e">lists, weeks, points_log</text>
+      </svg>
+    </div>
+    <p class="about-note">The server loads the same <code>planner.js</code> in a sandbox, so the budget rules exist in one place only.</p>
+  </section>
+
+  <section class="section" style="padding-top:24px;padding-bottom:24px">
+    <div class="section-head"><div class="eyebrow">Data model</div><h2>Seven tables.</h2></div>
+    <div class="tbl">
+      <div class="card-soft"><code>users</code><p>id, name, email (unique), scrypt password hash, salt, created time.</p></div>
+      <div class="card-soft"><code>sessions</code><p>Random 32 byte token, the user it belongs to, expiry. Deleted when the user signs out.</p></div>
+      <div class="card-soft"><code>profiles</code><p>Budget, household, meal types and days, diet, allergies, dislikes, store and what is at home as JSON, plus the points balance. Points are a separate column that only the server changes.</p></div>
+      <div class="card-soft"><code>plans</code> and <code>lists</code><p>One meal plan and one grocery list per user per ISO week, for example 2026-W50.</p></div>
+      <div class="card-soft"><code>weeks</code><p>A closed week: actual spend, the budget at the time, and whether it was on budget. One row per week, so a week can be closed only once.</p></div>
+      <div class="card-soft"><code>points_log</code><p>Every award with its reason and time. This is the history shown on the Rewards tab.</p></div>
+    </div>
+    <p class="about-note">Deleting a user removes every row in every table (foreign keys with cascade).</p>
+  </section>
+
+  <section class="section" style="padding-top:24px;padding-bottom:24px">
+    <div class="section-head"><div class="eyebrow">The planner</div><h2>Simple rules, applied in order.</h2></div>
+    <ol class="rules">
+      <li><b>Weekly budget.</b> The amount you entered, or the monthly amount times 12 divided by 52.</li>
+      <li><b>Portions.</b> Adults count as 1, children as 0.6. The result is rounded to one decimal, with a minimum of 1.</li>
+      <li><b>Meals.</b> You choose breakfast, lunch, dinner or any mix (at least one), and 1 to 7 days. Every chosen meal on every day is a slot, so breakfast and dinner on 5 days is 10 meals. Accounts from before this choice existed become dinner only, with the same number of days.</li>
+      <li><b>Eligible recipes.</b> Remove anything with one of your allergens, apply the diet (vegetarian, or pescatarian with no meat) and drop any recipe or ingredient that contains a word you dislike.</li>
+      <li><b>Grocery list.</b> Add up each ingredient across the week, round up to whole packs, and price it for your store. Food already at home costs 0. The list is grouped by one shared food taxonomy (vegetables, fruits, protein, dairy and eggs, bread and bakery, pantry, frozen, ready meals), the same one the at-home picker uses.</li>
+      <li><b>Ready meals.</b> A ready meal you have at home (frozen pizza, boxed mac and cheese...) fills one suitable slot, at most two a week, costs 0 and is never bought. It brings enough packs for the household.</li>
+      <li><b>Generate.</b> Each slot gets a recipe for its meal type, with no repeats in the week where possible (breakfast may repeat twice if there are few options). Try 80 random combinations, keep the healthiest one that fits the budget, or the cheapest if none fits.</li>
+      <li><b>Swap.</b> Cheaper, healthier, faster or something new, always a recipe of the same meal type. A swap never repeats a recipe already in the week.</li>
+      <li><b>Guard rail.</b> Settings refuse any choice that leaves fewer than 2 eligible recipes for a chosen meal type, and say which one.</li>
+    </ol>
+  </section>
+
+  <section class="section" style="padding-top:24px;padding-bottom:24px">
+    <div class="section-head"><div class="eyebrow">Security</div><h2>The server decides, not the browser.</h2></div>
+    <div class="about-grid">
+      <div class="card"><h3>Passwords</h3><p>Hashed with scrypt and a random salt per user. Plain passwords are never stored or logged.</p></div>
+      <div class="card"><h3>Sessions</h3><p>A random token in an HttpOnly cookie, so page scripts cannot read it. It expires after 30 days. Repeated wrong passwords are rate limited.</p></div>
+      <div class="card"><h3>Points</h3><p>The weekly budget and every award are computed on the server from the saved profile. A fake budget or points value sent from the browser is ignored.</p></div>
+    </div>
+    <p class="about-note">Every query uses prepared statements. Each user can only reach their own rows. Private folders such as <code>server/</code> and <code>data/</code> are never served.</p>
+  </section>
+
+  <section class="section" style="padding-top:24px;padding-bottom:72px">
+    <div class="section-head"><div class="eyebrow">What is next</div><h2>From MVP to product.</h2></div>
+    <div class="features" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+      <div class="card-soft"><h4>Arabic (RTL)</h4><p>A full Arabic version with a language toggle.</p></div>
+      <div class="card-soft"><h4>Real store prices</h4><p>Live prices from supermarkets instead of estimates.</p></div>
+      <div class="card-soft"><h4>Google sign-in</h4><p>One tap sign-in with a Google account.</p></div>
+      <div class="card-soft"><h4>AI suggestions</h4><p>Meal ideas based on what is in your kitchen.</p></div>
+      <div class="card-soft"><h4>Mobile app</h4><p>A phone app with shopping list reminders.</p></div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="row1">
+      <div class="logo"><b>NutriBudget</b><span>Eat Better. Spend Smarter.</span></div>
+      <nav><a href="index.html">Home</a><a href="auth.html">Open the app</a></nav>
+    </div>
+    <div class="row2"><span>© <span id="yr">2026</span> NutriBudget. Eat well, spend mindfully.</span><span>A university project MVP.</span></div>
+  </div>
+</footer>
+<script>document.getElementById('yr').textContent = new Date().getFullYear();</script>
+</body>
+</html>
